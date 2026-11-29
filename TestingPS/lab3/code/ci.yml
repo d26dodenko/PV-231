@@ -1,0 +1,159 @@
+name: CI
+run-name: CI / ${{ github.ref_name }}
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+
+jobs:
+  unit:
+    name: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests and coverage threshold 80%
+        run: npm run unit -- --coverage --reporter=default --reporter=junit --outputFile.junit=reports/unit.xml
+      - name: Publish unit and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-and-coverage
+          path: |
+            reports/unit.xml
+            coverage/
+
+  security:
+    name: security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Block critical vulnerabilities
+        shell: bash
+        run: |
+          mkdir -p reports
+          audit_exit=0
+          npm audit --package-lock-only --audit-level=critical --json > reports/npm-audit.json || audit_exit=$?
+          node -e 'const r=require("./reports/npm-audit.json"); if (!r.metadata?.vulnerabilities) throw Error("Audit report unavailable"); console.log("Critical vulnerabilities:", r.metadata.vulnerabilities.critical)'
+          exit "$audit_exit"
+      - name: Publish security report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-report
+          path: reports/npm-audit.json
+
+  build:
+    name: build
+    needs: [unit, security]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-build
+          path: frontend/dist/
+          if-no-files-found: error
+
+  integration:
+    name: integration
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit
+      - name: HTTP tests against MongoDB
+        run: npm run integration -- --reporter=default --reporter=junit --outputFile.junit=reports/integration.xml
+      - name: Publish integration report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-report
+          path: reports/integration.xml
+
+  e2e:
+    name: e2e
+    needs: [build, integration]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-build
+          path: frontend/dist/
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - name: Publish Playwright report and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            reports/playwright.xml
+            test-results/
+
+  release:
+    name: release
+    needs: [build, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-build
+          path: release/
+      - name: Publish tested build
+        uses: actions/upload-artifact@v4
+        with:
+          name: tested-frontend
+          path: release/
+          if-no-files-found: error
+
+  quality-gate:
+    name: quality-gate
+    if: always()
+    needs: [unit, security, build, integration, e2e, release]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require success of every stage
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          node -e 'const jobs=JSON.parse(process.env.RESULTS); for(const [name,job] of Object.entries(jobs)) console.log(name, job.result); if(Object.values(jobs).some(({result})=>result!=="success")) process.exit(1)'
