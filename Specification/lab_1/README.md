@@ -30,7 +30,77 @@
 
 Разработан консольный калькулятор на Python. Он выполняет сложение, вычитание, умножение, деление и возведение в степень. Для деления на ноль и возведения нуля в отрицательную степень предусмотрена обработка ошибки.
 
-Исходный код: [`calculator.py`](./calculator.py).
+### Код калькулятора (`calculator.py`)
+
+```python
+"""Простой консольный калькулятор для лабораторной работы по оценке качества ПО."""
+
+
+def add(a: float, b: float) -> float:
+    """Возвращает сумму двух чисел."""
+    return a + b
+
+
+def subtract(a: float, b: float) -> float:
+    """Возвращает разность двух чисел."""
+    return a - b
+
+
+def multiply(a: float, b: float) -> float:
+    """Возвращает произведение двух чисел."""
+    return a * b
+
+
+def divide(a: float, b: float) -> float:
+    """Делит a на b; при делении на ноль сообщает об ошибке."""
+    if b == 0:
+        raise ValueError("Деление на ноль невозможно")
+    return a / b
+
+
+def power(base: float, exponent: float) -> float:
+    """Возводит число в степень, включая отрицательную степень."""
+    if exponent < 0:
+        if base == 0:
+            raise ValueError("Ноль нельзя возводить в отрицательную степень")
+        return 1 / (base ** abs(exponent))
+    if exponent == 0:
+        return 1
+    return base ** exponent
+
+
+OPERATIONS = {
+    "1": ("Сложение", add),
+    "2": ("Вычитание", subtract),
+    "3": ("Умножение", multiply),
+    "4": ("Деление", divide),
+    "5": ("Возведение в степень", power),
+}
+
+
+def main() -> None:
+    """Запускает консольный интерфейс калькулятора."""
+    print("Доступные операции:")
+    for key, (name, _) in OPERATIONS.items():
+        print(f"  {key}. {name}")
+
+    choice = input("Выберите операцию (1-5): ").strip()
+    if choice not in OPERATIONS:
+        print("Неверный выбор операции")
+        return
+
+    try:
+        a = float(input("Введите первое число: "))
+        b = float(input("Введите второе число: "))
+        name, operation = OPERATIONS[choice]
+        print(f"Результат ({name}): {operation(a, b)}")
+    except ValueError as error:
+        print(f"Ошибка: {error}")
+
+
+if __name__ == "__main__":
+    main()
+```
 
 ### 2. Задачи проекта
 
@@ -46,7 +116,114 @@
 
 ### 3. Модульное тестирование
 
-Тесты находятся в [`test_calculator.py`](./test_calculator.py). Проверяются все арифметические операции, отрицательные числа, нулевые значения, ошибки деления и возведения в степень, а также основные ветви консольного интерфейса.
+Проверяются все арифметические операции, отрицательные числа, нулевые значения, ошибки деления и возведения в степень, а также основные ветви консольного интерфейса.
+
+### Код модульных тестов (`test_calculator.py`)
+
+```python
+import pytest
+
+from calculator import add, subtract, multiply, divide, power, main
+
+
+def test_add_positive():
+    assert add(2, 3) == 5
+
+
+def test_add_negative():
+    assert add(-2, -3) == -5
+
+
+def test_add_zero():
+    assert add(0, 5) == 5
+
+
+def test_subtract_positive():
+    assert subtract(10, 4) == 6
+
+
+def test_subtract_negative_result():
+    assert subtract(3, 10) == -7
+
+
+def test_multiply_positive():
+    assert multiply(3, 4) == 12
+
+
+def test_multiply_by_zero():
+    assert multiply(7, 0) == 0
+
+
+def test_multiply_negative():
+    assert multiply(-2, 5) == -10
+
+
+def test_divide_positive():
+    assert divide(10, 2) == 5
+
+
+def test_divide_float():
+    assert divide(7, 2) == 3.5
+
+
+def test_divide_by_zero_raises():
+    with pytest.raises(ValueError, match="Деление на ноль"):
+        divide(1, 0)
+
+
+def test_power_positive():
+    assert power(2, 3) == 8
+
+
+def test_power_zero_exponent():
+    assert power(5, 0) == 1
+
+
+def test_power_negative_exponent():
+    assert power(2, -2) == 0.25
+
+
+def test_power_zero_negative_raises():
+    with pytest.raises(ValueError, match="отрицательную степень"):
+        power(0, -1)
+
+
+def test_main_success(monkeypatch, capsys):
+    answers = iter(["1", "2", "3"])
+    monkeypatch.setattr("builtins.input", lambda _: next(answers))
+    main()
+    assert "Результат (Сложение): 5.0" in capsys.readouterr().out
+
+
+def test_main_invalid_choice(monkeypatch, capsys):
+    monkeypatch.setattr("builtins.input", lambda _: "9")
+    main()
+    assert "Неверный выбор операции" in capsys.readouterr().out
+
+
+def test_main_invalid_number(monkeypatch, capsys):
+    answers = iter(["1", "не число", "3"])
+    monkeypatch.setattr("builtins.input", lambda _: next(answers))
+    main()
+    assert "Ошибка: could not convert string to float" in capsys.readouterr().out
+
+
+def test_main_division_by_zero(monkeypatch, capsys):
+    answers = iter(["4", "10", "0"])
+    monkeypatch.setattr("builtins.input", lambda _: next(answers))
+    main()
+    assert "Деление на ноль невозможно" in capsys.readouterr().out
+
+
+def test_module_entry_point(monkeypatch, capsys):
+    import runpy
+    from pathlib import Path
+
+    answers = iter(["2", "9", "4"])
+    monkeypatch.setattr("builtins.input", lambda _: next(answers))
+    runpy.run_path(str(Path(__file__).with_name("calculator.py")), run_name="__main__")
+    assert "Результат (Вычитание): 5.0" in capsys.readouterr().out
+```
 
 ### 4. Результаты тестирования и покрытие
 
@@ -56,12 +233,32 @@
 - **0 тестов завершились ошибкой**;
 - покрытие строк исходного файла `calculator.py` — **100%** по отчёту `coverage.py`.
 
-Полный вывод команд сохранён в [`test_results.txt`](./test_results.txt).
+Полный вывод команд:
 
-Команды для повторного запуска:
+```text
+Команда: python -m pytest -q
+
+....................                                                     [100%]
+20 passed in 0.04s
+
+Команда: python -m coverage run -m pytest -q
+
+....................                                                     [100%]
+20 passed in 0.05s
+
+Команда: python -m coverage report -m
+
+Name            Stmts   Miss  Cover   Missing
+---------------------------------------------
+calculator.py      36      0   100%
+---------------------------------------------
+TOTAL              36      0   100%
+```
+
+Для повторного запуска скопируйте два блока Python выше в отдельные локальные файлы `calculator.py` и `test_calculator.py` в одной папке. Затем выполните команды:
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install pytest coverage radon
 python -m pytest -q
 python -m coverage run -m pytest -q
 python -m coverage report -m
@@ -88,9 +285,9 @@ python -m coverage report -m
 
 По упрощённой формуле из задания:
 
-\[
+$$
 V(G)=\text{число условий}+1=3+1=4.
-\]
+$$
 
 Следовательно, цикломатическая сложность функции `power` равна **4**. Это означает, что для прохождения всех независимых ветвей нужно проверить несколько разных сценариев. Для автоматической проверки можно установить Radon и выполнить `radon cc -s calculator.py`.
 
