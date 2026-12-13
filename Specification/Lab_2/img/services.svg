@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 584" font-family="Arial, sans-serif" font-size="23" text-anchor="middle"><defs><marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#54718a"/></marker></defs><rect width="100%" height="100%" fill="#f7fafc"/>
+<rect x="300" y="20" width="400" height="86" rx="14" fill="#142f48"/><text x="500" y="56" font-weight="bold" fill="#fff">Браузер</text><text x="500" y="85" font-size="18" fill="#fff">Покупатель</text>
+<path d="M500 106 V145" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<rect x="300" y="148" width="400" height="86" rx="14" fill="#142f48"/><text x="500" y="184" font-weight="bold" fill="#fff">Шлюз API</text><text x="500" y="213" font-size="18" fill="#fff">Маршрутизация запросов</text>
+<path d="M500 234 V268 H134 V305" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<rect x="25" y="308" width="218" height="86" rx="14" fill="#03685e"/><text x="134" y="344" font-weight="bold" fill="#fff">Аккаунты</text><text x="134" y="373" font-size="18" fill="#fff">Вход и сессии</text>
+<path d="M134 394 V475" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<rect x="25" y="478" width="218" height="86" rx="14" fill="#e3edf8"/><text x="134" y="514" font-weight="bold" fill="#17334c">БД аккаунтов</text><text x="134" y="543" font-size="18" fill="#17334c">Учётные записи</text>
+<path d="M500 234 V268 H378 V305" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<rect x="269" y="308" width="218" height="86" rx="14" fill="#03685e"/><text x="378" y="344" font-weight="bold" fill="#fff">Корзина</text><text x="378" y="373" font-size="18" fill="#fff">Состав корзины</text>
+<path d="M378 394 V475" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<rect x="269" y="478" width="218" height="86" rx="14" fill="#e3edf8"/><text x="378" y="514" font-weight="bold" fill="#17334c">БД корзин</text><text x="378" y="543" font-size="18" fill="#17334c">Товары, количество</text>
+<path d="M500 234 V268 H622 V305" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<rect x="513" y="308" width="218" height="86" rx="14" fill="#03685e"/><text x="622" y="344" font-weight="bold" fill="#fff">Заказы</text><text x="622" y="373" font-size="18" fill="#fff">Создание заказа</text>
+<path d="M622 394 V475" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<rect x="513" y="478" width="218" height="86" rx="14" fill="#e3edf8"/><text x="622" y="514" font-weight="bold" fill="#17334c">БД заказов</text><text x="622" y="543" font-size="18" fill="#17334c">Состав, адрес, итог</text>
+<path d="M500 234 V268 H866 V305" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<rect x="757" y="308" width="218" height="86" rx="14" fill="#03685e"/><text x="866" y="344" font-weight="bold" fill="#fff">Каталог</text><text x="866" y="373" font-size="18" fill="#fff">Поиск и цены</text>
+<path d="M866 394 V475" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<rect x="757" y="478" width="218" height="86" rx="14" fill="#e3edf8"/><text x="866" y="514" font-weight="bold" fill="#17334c">БД каталога</text><text x="866" y="543" font-size="18" fill="#17334c">Карточки и цены</text>
+<path d="M575 394 V429 H425 V397" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<path d="M670 394 V429 H818 V397" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+</svg>

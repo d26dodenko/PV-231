@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 510" font-family="Arial, sans-serif" font-size="23" text-anchor="middle"><defs><marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#54718a"/></marker></defs><rect width="100%" height="100%" fill="#f7fafc"/>
+<rect x="300" y="20" width="400" height="86" rx="14" fill="#142f48"/><text x="500" y="56" font-weight="bold" fill="#fff">Браузер</text><text x="500" y="85" font-size="18" fill="#fff">Формы и страницы магазина</text>
+<path d="M500 106 V153" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<rect x="36" y="156" width="928" height="180" rx="20" fill="#e1f2ee"/><text x="500" y="193" font-weight="bold" fill="#03685e">Единое приложение Flask</text>
+<rect x="58" y="222" width="244" height="86" rx="14" fill="#03685e"/><text x="180" y="258" font-weight="bold" fill="#fff">Jinja</text><text x="180" y="287" font-size="18" fill="#fff">Шаблон страниц</text>
+<rect x="366" y="222" width="268" height="86" rx="14" fill="#03685e"/><text x="500" y="258" font-weight="bold" fill="#fff">Маршруты</text><text x="500" y="287" font-size="18" fill="#fff">Вход, корзина, заказ</text>
+<rect x="698" y="222" width="244" height="86" rx="14" fill="#03685e"/><text x="820" y="258" font-weight="bold" fill="#fff">Правила</text><text x="820" y="287" font-size="18" fill="#fff">Поиск и расчёт</text>
+<path d="M366 265 H305" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<path d="M634 265 H695" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<rect x="48" y="403" width="268" height="86" rx="14" fill="#e3edf8"/><text x="182" y="439" font-weight="bold" fill="#17334c">Cookie сессии</text><text x="182" y="468" font-size="18" fill="#17334c">ID покупателя, корзина</text>
+<rect x="366" y="403" width="268" height="86" rx="14" fill="#e3edf8"/><text x="500" y="439" font-weight="bold" fill="#17334c">SQLite</text><text x="500" y="468" font-size="18" fill="#17334c">Пользователи, заказы</text>
+<rect x="684" y="403" width="268" height="86" rx="14" fill="#e3edf8"/><text x="818" y="439" font-weight="bold" fill="#17334c">Каталог Python</text><text x="818" y="468" font-size="18" fill="#17334c">Товары и цены</text>
+<path d="M435 308 V365 H182 V400" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<path d="M500 308 V400" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<path d="M818 308 V400" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 550" font-family="Arial, sans-serif" font-size="23" text-anchor="middle"><defs><marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#54718a"/></marker></defs><rect width="100%" height="100%" fill="#f7fafc"/>
+<rect x="175" y="20" width="650" height="86" rx="14" fill="#142f48"/><text x="500" y="56" font-weight="bold" fill="#fff">Представление</text><text x="500" y="85" font-size="18" fill="#fff">Маршруты Flask, формы и шаблоны Jinja</text>
+<path d="M500 106 V154" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<rect x="175" y="157" width="650" height="86" rx="14" fill="#03685e"/><text x="500" y="193" font-weight="bold" fill="#fff">Бизнес-логика</text><text x="500" y="222" font-size="18" fill="#fff">Проверка данных, расчёт суммы и оформление заказа</text>
+<path d="M500 243 V291" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<rect x="175" y="294" width="650" height="86" rx="14" fill="#03685e"/><text x="500" y="330" font-weight="bold" fill="#fff">Доступ к данным</text><text x="500" y="359" font-size="18" fill="#fff">Чтение каталога, работа с корзиной, запись заказа</text>
+<path d="M500 380 V410 H190 V441" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<rect x="53" y="444" width="274" height="86" rx="14" fill="#e3edf8"/><text x="190" y="480" font-weight="bold" fill="#17334c">SQLite</text><text x="190" y="509" font-size="18" fill="#17334c">Аккаунты и заказы</text>
+<path d="M500 380 V410 H500 V441" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<rect x="363" y="444" width="274" height="86" rx="14" fill="#e3edf8"/><text x="500" y="480" font-weight="bold" fill="#17334c">Сессия</text><text x="500" y="509" font-size="18" fill="#17334c">Корзина</text>
+<path d="M500 380 V410 H810 V441" stroke="#54718a" stroke-width="2.5" fill="none" marker-end="url(#end)"/>
+<rect x="673" y="444" width="274" height="86" rx="14" fill="#e3edf8"/><text x="810" y="480" font-weight="bold" fill="#17334c">Каталог</text><text x="810" y="509" font-size="18" fill="#17334c">Цены и описания</text>
+</svg>
