@@ -1,0 +1,770 @@
+[
+  {
+    "id": "P01",
+    "code": 201,
+    "ms": 570,
+    "checks": [
+      [
+        "HTTP 201",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Сервис доступен",
+        true
+      ]
+    ],
+    "path": "GET /ping",
+    "input": "без параметров",
+    "expected": 201,
+    "title": "Сервис доступен",
+    "source": "Restful-Booker"
+  },
+  {
+    "id": "P02",
+    "code": 200,
+    "ms": 161,
+    "checks": [
+      [
+        "HTTP 200",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Токен получен",
+        true
+      ]
+    ],
+    "path": "POST /auth",
+    "input": "учебная учётная запись",
+    "expected": 200,
+    "title": "Токен получен",
+    "source": "Restful-Booker"
+  },
+  {
+    "id": "P03",
+    "code": 200,
+    "ms": 158,
+    "checks": [
+      [
+        "HTTP 200",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Бронь создана без потери полей",
+        true
+      ]
+    ],
+    "path": "POST /booking",
+    "input": "15–19 января 2027, цена 350",
+    "expected": 200,
+    "title": "Бронь создана без потери полей",
+    "source": "Restful-Booker"
+  },
+  {
+    "id": "P04",
+    "code": 200,
+    "ms": 159,
+    "checks": [
+      [
+        "HTTP 200",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "В выборке есть созданная бронь",
+        true
+      ]
+    ],
+    "path": "GET /booking?firstname={{guest}}",
+    "input": "по уникальному имени",
+    "expected": 200,
+    "title": "В выборке есть созданная бронь",
+    "source": "Restful-Booker"
+  },
+  {
+    "id": "P05",
+    "code": 200,
+    "ms": 162,
+    "checks": [
+      [
+        "HTTP 200",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "В выборке есть созданная бронь",
+        true
+      ]
+    ],
+    "path": "GET /booking?firstname={{guest}}&lastname=ChernovLab",
+    "input": "по имени и фамилии",
+    "expected": 200,
+    "title": "В выборке есть созданная бронь",
+    "source": "Restful-Booker"
+  },
+  {
+    "id": "P06",
+    "code": 200,
+    "ms": 163,
+    "checks": [
+      [
+        "HTTP 200",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Исходные данные сохранены",
+        true
+      ]
+    ],
+    "path": "GET /booking/{id}",
+    "input": "ID своей брони",
+    "expected": 200,
+    "title": "Исходные данные сохранены",
+    "source": "Restful-Booker"
+  },
+  {
+    "id": "P07",
+    "code": 200,
+    "ms": 165,
+    "checks": [
+      [
+        "HTTP 200",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Цена 420, внесён депозит, парковка",
+        true
+      ]
+    ],
+    "path": "PUT /booking/{id}",
+    "input": "Цена 420, внесён депозит, парковка",
+    "expected": 200,
+    "title": "Цена 420, внесён депозит, парковка",
+    "source": "Restful-Booker"
+  },
+  {
+    "id": "P08",
+    "code": 200,
+    "ms": 164,
+    "checks": [
+      [
+        "HTTP 200",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Полное обновление сохранено",
+        true
+      ]
+    ],
+    "path": "GET /booking/{id}",
+    "input": "ID своей брони",
+    "expected": 200,
+    "title": "Полное обновление сохранено",
+    "source": "Restful-Booker"
+  },
+  {
+    "id": "P09",
+    "code": 200,
+    "ms": 163,
+    "checks": [
+      [
+        "HTTP 200",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Поздний заезд, остальные поля сохранены",
+        true
+      ]
+    ],
+    "path": "PATCH /booking/{id}",
+    "input": "Поздний заезд, остальные поля сохранены",
+    "expected": 200,
+    "title": "Поздний заезд, остальные поля сохранены",
+    "source": "Restful-Booker"
+  },
+  {
+    "id": "P10",
+    "code": 200,
+    "ms": 144,
+    "checks": [
+      [
+        "HTTP 200",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Частичное обновление сохранено",
+        true
+      ]
+    ],
+    "path": "GET /booking/{id}",
+    "input": "ID своей брони",
+    "expected": 200,
+    "title": "Частичное обновление сохранено",
+    "source": "Restful-Booker"
+  },
+  {
+    "id": "P11",
+    "code": 200,
+    "ms": 163,
+    "checks": [
+      [
+        "HTTP 200",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Флаг оплаты сброшен в false",
+        true
+      ]
+    ],
+    "path": "PATCH /booking/{id}",
+    "input": "Флаг оплаты сброшен в false",
+    "expected": 200,
+    "title": "Флаг оплаты сброшен в false",
+    "source": "Restful-Booker"
+  },
+  {
+    "id": "P12",
+    "code": 200,
+    "ms": 163,
+    "checks": [
+      [
+        "HTTP 200",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Статус оплаты после чтения — false",
+        true
+      ]
+    ],
+    "path": "GET /booking/{id}",
+    "input": "ID своей брони",
+    "expected": 200,
+    "title": "Статус оплаты после чтения — false",
+    "source": "Restful-Booker"
+  },
+  {
+    "id": "P13",
+    "code": 201,
+    "ms": 159,
+    "checks": [
+      [
+        "HTTP 201",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Бронь удалена",
+        true
+      ]
+    ],
+    "path": "DELETE /booking/{id}",
+    "input": "ID своей брони",
+    "expected": 201,
+    "title": "Бронь удалена",
+    "source": "Restful-Booker"
+  },
+  {
+    "id": "P14",
+    "code": 404,
+    "ms": 161,
+    "checks": [
+      [
+        "HTTP 404",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Удалённая бронь недоступна",
+        true
+      ]
+    ],
+    "path": "GET /booking/{id}",
+    "input": "тот же ID после удаления",
+    "expected": 404,
+    "title": "Удалённая бронь недоступна",
+    "source": "Restful-Booker"
+  },
+  {
+    "id": "N01",
+    "code": 200,
+    "ms": 9,
+    "checks": [
+      [
+        "HTTP 200",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Отказ без выдачи токена",
+        true
+      ]
+    ],
+    "path": "POST /auth",
+    "input": "неверный username",
+    "expected": 200,
+    "title": "Отказ без выдачи токена",
+    "source": "Local"
+  },
+  {
+    "id": "N02",
+    "code": 200,
+    "ms": 2,
+    "checks": [
+      [
+        "HTTP 200",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Отказ без выдачи токена",
+        true
+      ]
+    ],
+    "path": "POST /auth",
+    "input": "неверный password",
+    "expected": 200,
+    "title": "Отказ без выдачи токена",
+    "source": "Local"
+  },
+  {
+    "id": "N03",
+    "code": 403,
+    "ms": 2,
+    "checks": [
+      [
+        "HTTP 403",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Изменение запрещено",
+        true
+      ]
+    ],
+    "path": "PUT /booking/1",
+    "input": "без токена",
+    "expected": 403,
+    "title": "Изменение запрещено",
+    "source": "Local"
+  },
+  {
+    "id": "N04",
+    "code": 403,
+    "ms": 3,
+    "checks": [
+      [
+        "HTTP 403",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Изменение запрещено",
+        true
+      ]
+    ],
+    "path": "PUT /booking/1",
+    "input": "ошибочный токен",
+    "expected": 403,
+    "title": "Изменение запрещено",
+    "source": "Local"
+  },
+  {
+    "id": "N05",
+    "code": 404,
+    "ms": 4,
+    "checks": [
+      [
+        "HTTP 404",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Запись отсутствует",
+        true
+      ]
+    ],
+    "path": "GET /booking/2",
+    "input": "ID 2",
+    "expected": 404,
+    "title": "Запись отсутствует",
+    "source": "Local"
+  },
+  {
+    "id": "N06",
+    "code": 405,
+    "ms": 2,
+    "checks": [
+      [
+        "HTTP 405",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Метод не поддерживается",
+        true
+      ]
+    ],
+    "path": "POST /ping",
+    "input": "POST вместо GET",
+    "expected": 405,
+    "title": "Метод не поддерживается",
+    "source": "Local"
+  },
+  {
+    "id": "N07",
+    "code": 400,
+    "ms": 2,
+    "checks": [
+      [
+        "HTTP 400",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Некорректная бронь отклонена",
+        true
+      ]
+    ],
+    "path": "PUT /booking/1",
+    "input": "обрезанный JSON",
+    "expected": 400,
+    "title": "Некорректная бронь отклонена",
+    "source": "Local"
+  },
+  {
+    "id": "N08",
+    "code": 400,
+    "ms": 2,
+    "checks": [
+      [
+        "HTTP 400",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Некорректная бронь отклонена",
+        true
+      ]
+    ],
+    "path": "PUT /booking/1",
+    "input": "цена строкой abc",
+    "expected": 400,
+    "title": "Некорректная бронь отклонена",
+    "source": "Local"
+  },
+  {
+    "id": "N09",
+    "code": 400,
+    "ms": 2,
+    "checks": [
+      [
+        "HTTP 400",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Некорректная бронь отклонена",
+        true
+      ]
+    ],
+    "path": "PUT /booking/1",
+    "input": "нет firstname",
+    "expected": 400,
+    "title": "Некорректная бронь отклонена",
+    "source": "Local"
+  },
+  {
+    "id": "N10",
+    "code": 400,
+    "ms": 1,
+    "checks": [
+      [
+        "HTTP 400",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Некорректная бронь отклонена",
+        true
+      ]
+    ],
+    "path": "PUT /booking/1",
+    "input": "нет bookingdates",
+    "expected": 400,
+    "title": "Некорректная бронь отклонена",
+    "source": "Local"
+  },
+  {
+    "id": "B01",
+    "code": 400,
+    "ms": 1,
+    "checks": [
+      [
+        "HTTP 400",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Некорректная бронь отклонена",
+        true
+      ]
+    ],
+    "path": "PUT /booking/1",
+    "input": "пустые имя и фамилия",
+    "expected": 400,
+    "title": "Некорректная бронь отклонена",
+    "source": "Local"
+  },
+  {
+    "id": "B02",
+    "code": 200,
+    "ms": 2,
+    "checks": [
+      [
+        "HTTP 200",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Поля сохранены",
+        true
+      ]
+    ],
+    "path": "PUT /booking/1",
+    "input": "имя из 1001 буквы A",
+    "expected": 200,
+    "title": "Поля сохранены",
+    "source": "Local"
+  },
+  {
+    "id": "B03",
+    "code": 200,
+    "ms": 2,
+    "checks": [
+      [
+        "HTTP 200",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Поля сохранены",
+        true
+      ]
+    ],
+    "path": "PUT /booking/1",
+    "input": "цена 0",
+    "expected": 200,
+    "title": "Поля сохранены",
+    "source": "Local"
+  },
+  {
+    "id": "B04",
+    "code": 400,
+    "ms": 3,
+    "checks": [
+      [
+        "HTTP 400",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Некорректная бронь отклонена",
+        true
+      ]
+    ],
+    "path": "PUT /booking/1",
+    "input": "цена −1",
+    "expected": 400,
+    "title": "Некорректная бронь отклонена",
+    "source": "Local"
+  },
+  {
+    "id": "B05",
+    "code": 200,
+    "ms": 2,
+    "checks": [
+      [
+        "HTTP 200",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Поля сохранены",
+        true
+      ]
+    ],
+    "path": "PUT /booking/1",
+    "input": "цена 10¹²",
+    "expected": 200,
+    "title": "Поля сохранены",
+    "source": "Local"
+  },
+  {
+    "id": "B06",
+    "code": 400,
+    "ms": 2,
+    "checks": [
+      [
+        "HTTP 400",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Некорректная бронь отклонена",
+        true
+      ]
+    ],
+    "path": "PUT /booking/1",
+    "input": "выезд 10 января до заезда 15 января",
+    "expected": 400,
+    "title": "Некорректная бронь отклонена",
+    "source": "Local"
+  },
+  {
+    "id": "B07",
+    "code": 400,
+    "ms": 2,
+    "checks": [
+      [
+        "HTTP 400",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Некорректная бронь отклонена",
+        true
+      ]
+    ],
+    "path": "PUT /booking/1",
+    "input": "дата not-a-date",
+    "expected": 400,
+    "title": "Некорректная бронь отклонена",
+    "source": "Local"
+  },
+  {
+    "id": "B08",
+    "code": 400,
+    "ms": 1,
+    "checks": [
+      [
+        "HTTP 400",
+        true
+      ],
+      [
+        "Ответ быстрее 5 с",
+        true
+      ],
+      [
+        "Некорректная бронь отклонена",
+        true
+      ]
+    ],
+    "path": "PUT /booking/1",
+    "input": "несуществующее 29 февраля 2027",
+    "expected": 400,
+    "title": "Некорректная бронь отклонена",
+    "source": "Local"
+  }
+]

@@ -1,0 +1,1212 @@
+{
+  "info": {
+    "name": "LabAPI_Chernov",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Запускать целиком. Local использует только учебный сервер на 127.0.0.1."
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "P01 · Сервис доступен",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/ping",
+            "header": [],
+            "description": "Сервис доступен. Входные данные — без параметров. Ожидается HTTP 201."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get('baseUrl') !== 'https://restful-booker.herokuapp.com') pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Сервис доступен', () => {",
+                  "    pm.expect(pm.response.text()).to.equal('Created');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "P02 · Токен получен",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Токен получен. Входные данные — учебная учётная запись. Ожидается HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get('baseUrl') !== 'https://restful-booker.herokuapp.com') pm.execution.skipRequest();",
+                  "pm.environment.unset('token'); pm.environment.unset('bookingId'); pm.variables.unset('ownId'); pm.variables.set('guest','LabYC'+Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Токен получен', () => {",
+                  "    pm.expect(pm.response.json().token).to.be.a('string').and.not.empty;",
+                  "});",
+                  "if(pm.response.code===200 && pm.response.json().token) pm.environment.set('token',pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Booking",
+      "item": [
+        {
+          "name": "P03 · Бронь создана без потери полей",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/booking",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Бронь создана без потери полей. Входные данные — 15–19 января 2027, цена 350. Ожидается HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"{{guest}}\",\n  \"lastname\": \"ChernovLab\",\n  \"totalprice\": 350,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-15\",\n    \"checkout\": \"2027-01-19\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get('baseUrl') !== 'https://restful-booker.herokuapp.com') pm.execution.skipRequest();",
+                  "if(!pm.environment.get('token') || !pm.variables.get('guest')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Бронь создана без потери полей', () => {",
+                  "    pm.expect(pm.response.json().booking).to.eql({\"firstname\": pm.variables.get('guest'), \"lastname\": \"ChernovLab\", \"totalprice\": 350, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-01-15\", \"checkout\": \"2027-01-19\"}, \"additionalneeds\": \"Breakfast\"}); pm.expect(pm.response.json().bookingid).to.be.a('number');",
+                  "});",
+                  "if(pm.response.code===200){",
+                  "    const r=pm.response.json();",
+                  "    if(Number.isSafeInteger(r.bookingid) && r.bookingid>0 && r.booking.firstname===pm.variables.get('guest')){",
+                  "        pm.environment.set('bookingId',r.bookingid);",
+                  "        pm.variables.set('ownId',r.bookingid);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P04 · В выборке есть созданная бронь",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/booking?firstname={{guest}}",
+            "header": [],
+            "description": "В выборке есть созданная бронь. Входные данные — по уникальному имени. Ожидается HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get('baseUrl') !== 'https://restful-booker.herokuapp.com') pm.execution.skipRequest();",
+                  "if(!pm.variables.get('ownId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('В выборке есть созданная бронь', () => {",
+                  "    pm.expect(pm.response.json().map(x=>x.bookingid)).to.include(pm.variables.get('ownId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P05 · В выборке есть созданная бронь",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/booking?firstname={{guest}}&lastname=ChernovLab",
+            "header": [],
+            "description": "В выборке есть созданная бронь. Входные данные — по имени и фамилии. Ожидается HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get('baseUrl') !== 'https://restful-booker.herokuapp.com') pm.execution.skipRequest();",
+                  "if(!pm.variables.get('ownId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('В выборке есть созданная бронь', () => {",
+                  "    pm.expect(pm.response.json().map(x=>x.bookingid)).to.include(pm.variables.get('ownId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P06 · Исходные данные сохранены",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "header": [],
+            "description": "Исходные данные сохранены. Входные данные — ID своей брони. Ожидается HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get('baseUrl') !== 'https://restful-booker.herokuapp.com') pm.execution.skipRequest();",
+                  "",
+                  "if (!pm.variables.get('ownId') || String(pm.variables.get('ownId')) !== String(pm.environment.get('bookingId'))) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Исходные данные сохранены', () => {",
+                  "    pm.expect(pm.response.json()).to.eql({\"firstname\": pm.variables.get('guest'), \"lastname\": \"ChernovLab\", \"totalprice\": 350, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-01-15\", \"checkout\": \"2027-01-19\"}, \"additionalneeds\": \"Breakfast\"});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P07 · Цена 420, внесён депозит, парковка",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Цена 420, внесён депозит, парковка. Входные данные — Цена 420, внесён депозит, парковка. Ожидается HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"{{guest}}\",\n  \"lastname\": \"ChernovLab\",\n  \"totalprice\": 420,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-15\",\n    \"checkout\": \"2027-01-19\"\n  },\n  \"additionalneeds\": \"Parking\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get('baseUrl') !== 'https://restful-booker.herokuapp.com') pm.execution.skipRequest();",
+                  "",
+                  "if (!pm.variables.get('ownId') || String(pm.variables.get('ownId')) !== String(pm.environment.get('bookingId'))) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Цена 420, внесён депозит, парковка', () => {",
+                  "    pm.expect(pm.response.json()).to.eql({\"firstname\": pm.variables.get('guest'), \"lastname\": \"ChernovLab\", \"totalprice\": 420, \"depositpaid\": true, \"bookingdates\": {\"checkin\": \"2027-01-15\", \"checkout\": \"2027-01-19\"}, \"additionalneeds\": \"Parking\"});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P08 · Полное обновление сохранено",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "header": [],
+            "description": "Полное обновление сохранено. Входные данные — ID своей брони. Ожидается HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get('baseUrl') !== 'https://restful-booker.herokuapp.com') pm.execution.skipRequest();",
+                  "",
+                  "if (!pm.variables.get('ownId') || String(pm.variables.get('ownId')) !== String(pm.environment.get('bookingId'))) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Полное обновление сохранено', () => {",
+                  "    pm.expect(pm.response.json()).to.eql({\"firstname\": pm.variables.get('guest'), \"lastname\": \"ChernovLab\", \"totalprice\": 420, \"depositpaid\": true, \"bookingdates\": {\"checkin\": \"2027-01-15\", \"checkout\": \"2027-01-19\"}, \"additionalneeds\": \"Parking\"});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P09 · Поздний заезд, остальные поля сохранены",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Поздний заезд, остальные поля сохранены. Входные данные — Поздний заезд, остальные поля сохранены. Ожидается HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"additionalneeds\": \"Late arrival\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get('baseUrl') !== 'https://restful-booker.herokuapp.com') pm.execution.skipRequest();",
+                  "",
+                  "if (!pm.variables.get('ownId') || String(pm.variables.get('ownId')) !== String(pm.environment.get('bookingId'))) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Поздний заезд, остальные поля сохранены', () => {",
+                  "    pm.expect(pm.response.json()).to.eql({\"firstname\": pm.variables.get('guest'), \"lastname\": \"ChernovLab\", \"totalprice\": 420, \"depositpaid\": true, \"bookingdates\": {\"checkin\": \"2027-01-15\", \"checkout\": \"2027-01-19\"}, \"additionalneeds\": \"Late arrival\"});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P10 · Частичное обновление сохранено",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "header": [],
+            "description": "Частичное обновление сохранено. Входные данные — ID своей брони. Ожидается HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get('baseUrl') !== 'https://restful-booker.herokuapp.com') pm.execution.skipRequest();",
+                  "",
+                  "if (!pm.variables.get('ownId') || String(pm.variables.get('ownId')) !== String(pm.environment.get('bookingId'))) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Частичное обновление сохранено', () => {",
+                  "    pm.expect(pm.response.json()).to.eql({\"firstname\": pm.variables.get('guest'), \"lastname\": \"ChernovLab\", \"totalprice\": 420, \"depositpaid\": true, \"bookingdates\": {\"checkin\": \"2027-01-15\", \"checkout\": \"2027-01-19\"}, \"additionalneeds\": \"Late arrival\"});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P11 · Флаг оплаты сброшен в false",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Флаг оплаты сброшен в false. Входные данные — Флаг оплаты сброшен в false. Ожидается HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"depositpaid\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get('baseUrl') !== 'https://restful-booker.herokuapp.com') pm.execution.skipRequest();",
+                  "",
+                  "if (!pm.variables.get('ownId') || String(pm.variables.get('ownId')) !== String(pm.environment.get('bookingId'))) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Флаг оплаты сброшен в false', () => {",
+                  "    pm.expect(pm.response.json()).to.eql({\"firstname\": pm.variables.get('guest'), \"lastname\": \"ChernovLab\", \"totalprice\": 420, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-01-15\", \"checkout\": \"2027-01-19\"}, \"additionalneeds\": \"Late arrival\"});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P12 · Статус оплаты после чтения — false",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "header": [],
+            "description": "Статус оплаты после чтения — false. Входные данные — ID своей брони. Ожидается HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get('baseUrl') !== 'https://restful-booker.herokuapp.com') pm.execution.skipRequest();",
+                  "",
+                  "if (!pm.variables.get('ownId') || String(pm.variables.get('ownId')) !== String(pm.environment.get('bookingId'))) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Статус оплаты после чтения — false', () => {",
+                  "    pm.expect(pm.response.json()).to.eql({\"firstname\": pm.variables.get('guest'), \"lastname\": \"ChernovLab\", \"totalprice\": 420, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-01-15\", \"checkout\": \"2027-01-19\"}, \"additionalneeds\": \"Late arrival\"});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P13 · Бронь удалена",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "description": "Бронь удалена. Входные данные — ID своей брони. Ожидается HTTP 201."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get('baseUrl') !== 'https://restful-booker.herokuapp.com') pm.execution.skipRequest();",
+                  "",
+                  "if (!pm.variables.get('ownId') || String(pm.variables.get('ownId')) !== String(pm.environment.get('bookingId'))) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Бронь удалена', () => {",
+                  "    pm.expect(pm.response.text()).to.equal('Created');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P14 · Удалённая бронь недоступна",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "header": [],
+            "description": "Удалённая бронь недоступна. Входные данные — тот же ID после удаления. Ожидается HTTP 404."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if(pm.environment.get('baseUrl') !== 'https://restful-booker.herokuapp.com') pm.execution.skipRequest();",
+                  "",
+                  "if (!pm.variables.get('ownId') || String(pm.variables.get('ownId')) !== String(pm.environment.get('bookingId'))) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Удалённая бронь недоступна', () => {",
+                  "    pm.expect(pm.response.text()).to.equal('Not Found');",
+                  "});",
+                  "pm.environment.unset('token'); pm.environment.unset('bookingId'); pm.variables.unset('ownId');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Local",
+      "item": [
+        {
+          "name": "N01 · Отказ без выдачи токена",
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18761/auth",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Отказ без выдачи токена. Входные данные — неверный username. Ожидается HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"wrong\",\n  \"password\": \"demo\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Отказ без выдачи токена', () => {",
+                  "    pm.expect(pm.response.json()).to.eql({reason:'Bad credentials'});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N02 · Отказ без выдачи токена",
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18761/auth",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Отказ без выдачи токена. Входные данные — неверный password. Ожидается HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"demo\",\n  \"password\": \"wrong\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Отказ без выдачи токена', () => {",
+                  "    pm.expect(pm.response.json()).to.eql({reason:'Bad credentials'});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N03 · Изменение запрещено",
+          "request": {
+            "method": "PUT",
+            "url": "http://127.0.0.1:18761/booking/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Изменение запрещено. Входные данные — без токена. Ожидается HTTP 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Test\",\n  \"lastname\": \"ChernovLab\",\n  \"totalprice\": 350,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-15\",\n    \"checkout\": \"2027-01-19\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Изменение запрещено', () => {",
+                  "    pm.expect(pm.response.json().error).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N04 · Изменение запрещено",
+          "request": {
+            "method": "PUT",
+            "url": "http://127.0.0.1:18761/booking/1",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token=wrong"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Изменение запрещено. Входные данные — ошибочный токен. Ожидается HTTP 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Test\",\n  \"lastname\": \"ChernovLab\",\n  \"totalprice\": 350,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-15\",\n    \"checkout\": \"2027-01-19\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Изменение запрещено', () => {",
+                  "    pm.expect(pm.response.json().error).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N05 · Запись отсутствует",
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18761/booking/2",
+            "header": [],
+            "description": "Запись отсутствует. Входные данные — ID 2. Ожидается HTTP 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Запись отсутствует', () => {",
+                  "    pm.expect(pm.response.json().error).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N06 · Метод не поддерживается",
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18761/ping",
+            "header": [],
+            "description": "Метод не поддерживается. Входные данные — POST вместо GET. Ожидается HTTP 405."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 405', () => pm.response.to.have.status(405));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Метод не поддерживается', () => {",
+                  "    pm.expect(pm.response.headers.get('Allow')).to.equal('GET');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N07 · Некорректная бронь отклонена",
+          "request": {
+            "method": "PUT",
+            "url": "http://127.0.0.1:18761/booking/1",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token=demo"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Некорректная бронь отклонена. Входные данные — обрезанный JSON. Ожидается HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\":"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Некорректная бронь отклонена', () => {",
+                  "    pm.expect(pm.response.json().error).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N08 · Некорректная бронь отклонена",
+          "request": {
+            "method": "PUT",
+            "url": "http://127.0.0.1:18761/booking/1",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token=demo"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Некорректная бронь отклонена. Входные данные — цена строкой abc. Ожидается HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Test\",\n  \"lastname\": \"ChernovLab\",\n  \"totalprice\": \"abc\",\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-15\",\n    \"checkout\": \"2027-01-19\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Некорректная бронь отклонена', () => {",
+                  "    pm.expect(pm.response.json().error).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N09 · Некорректная бронь отклонена",
+          "request": {
+            "method": "PUT",
+            "url": "http://127.0.0.1:18761/booking/1",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token=demo"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Некорректная бронь отклонена. Входные данные — нет firstname. Ожидается HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lastname\": \"ChernovLab\",\n  \"totalprice\": 350,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-15\",\n    \"checkout\": \"2027-01-19\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Некорректная бронь отклонена', () => {",
+                  "    pm.expect(pm.response.json().error).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N10 · Некорректная бронь отклонена",
+          "request": {
+            "method": "PUT",
+            "url": "http://127.0.0.1:18761/booking/1",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token=demo"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Некорректная бронь отклонена. Входные данные — нет bookingdates. Ожидается HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Test\",\n  \"lastname\": \"ChernovLab\",\n  \"totalprice\": 350,\n  \"depositpaid\": false,\n  \"additionalneeds\": \"Breakfast\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Некорректная бронь отклонена', () => {",
+                  "    pm.expect(pm.response.json().error).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B01 · Некорректная бронь отклонена",
+          "request": {
+            "method": "PUT",
+            "url": "http://127.0.0.1:18761/booking/1",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token=demo"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Некорректная бронь отклонена. Входные данные — пустые имя и фамилия. Ожидается HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"\",\n  \"lastname\": \"\",\n  \"totalprice\": 350,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-15\",\n    \"checkout\": \"2027-01-19\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Некорректная бронь отклонена', () => {",
+                  "    pm.expect(pm.response.json().error).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B02 · Поля сохранены",
+          "request": {
+            "method": "PUT",
+            "url": "http://127.0.0.1:18761/booking/1",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token=demo"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Поля сохранены. Входные данные — имя из 1001 буквы A. Ожидается HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\n  \"lastname\": \"ChernovLab\",\n  \"totalprice\": 350,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-15\",\n    \"checkout\": \"2027-01-19\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Поля сохранены', () => {",
+                  "    pm.expect(pm.response.json()).to.eql({\"firstname\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\", \"lastname\": \"ChernovLab\", \"totalprice\": 350, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-01-15\", \"checkout\": \"2027-01-19\"}, \"additionalneeds\": \"Breakfast\"});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B03 · Поля сохранены",
+          "request": {
+            "method": "PUT",
+            "url": "http://127.0.0.1:18761/booking/1",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token=demo"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Поля сохранены. Входные данные — цена 0. Ожидается HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Test\",\n  \"lastname\": \"ChernovLab\",\n  \"totalprice\": 0,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-15\",\n    \"checkout\": \"2027-01-19\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Поля сохранены', () => {",
+                  "    pm.expect(pm.response.json()).to.eql({\"firstname\": \"Test\", \"lastname\": \"ChernovLab\", \"totalprice\": 0, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-01-15\", \"checkout\": \"2027-01-19\"}, \"additionalneeds\": \"Breakfast\"});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B04 · Некорректная бронь отклонена",
+          "request": {
+            "method": "PUT",
+            "url": "http://127.0.0.1:18761/booking/1",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token=demo"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Некорректная бронь отклонена. Входные данные — цена −1. Ожидается HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Test\",\n  \"lastname\": \"ChernovLab\",\n  \"totalprice\": -1,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-15\",\n    \"checkout\": \"2027-01-19\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Некорректная бронь отклонена', () => {",
+                  "    pm.expect(pm.response.json().error).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B05 · Поля сохранены",
+          "request": {
+            "method": "PUT",
+            "url": "http://127.0.0.1:18761/booking/1",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token=demo"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Поля сохранены. Входные данные — цена 10¹². Ожидается HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Test\",\n  \"lastname\": \"ChernovLab\",\n  \"totalprice\": 1000000000000,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-15\",\n    \"checkout\": \"2027-01-19\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Поля сохранены', () => {",
+                  "    pm.expect(pm.response.json()).to.eql({\"firstname\": \"Test\", \"lastname\": \"ChernovLab\", \"totalprice\": 1000000000000, \"depositpaid\": false, \"bookingdates\": {\"checkin\": \"2027-01-15\", \"checkout\": \"2027-01-19\"}, \"additionalneeds\": \"Breakfast\"});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B06 · Некорректная бронь отклонена",
+          "request": {
+            "method": "PUT",
+            "url": "http://127.0.0.1:18761/booking/1",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token=demo"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Некорректная бронь отклонена. Входные данные — выезд 10 января до заезда 15 января. Ожидается HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Test\",\n  \"lastname\": \"ChernovLab\",\n  \"totalprice\": 350,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-15\",\n    \"checkout\": \"2027-01-10\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Некорректная бронь отклонена', () => {",
+                  "    pm.expect(pm.response.json().error).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B07 · Некорректная бронь отклонена",
+          "request": {
+            "method": "PUT",
+            "url": "http://127.0.0.1:18761/booking/1",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token=demo"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Некорректная бронь отклонена. Входные данные — дата not-a-date. Ожидается HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Test\",\n  \"lastname\": \"ChernovLab\",\n  \"totalprice\": 350,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"not-a-date\",\n    \"checkout\": \"2027-01-19\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Некорректная бронь отклонена', () => {",
+                  "    pm.expect(pm.response.json().error).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B08 · Некорректная бронь отклонена",
+          "request": {
+            "method": "PUT",
+            "url": "http://127.0.0.1:18761/booking/1",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token=demo"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Некорректная бронь отклонена. Входные данные — несуществующее 29 февраля 2027. Ожидается HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Test\",\n  \"lastname\": \"ChernovLab\",\n  \"totalprice\": 350,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-02-29\",\n    \"checkout\": \"2027-03-02\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Ответ быстрее 5 с', () => pm.expect(pm.response.responseTime).below(5000));",
+                  "pm.test('Некорректная бронь отклонена', () => {",
+                  "    pm.expect(pm.response.json().error).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
