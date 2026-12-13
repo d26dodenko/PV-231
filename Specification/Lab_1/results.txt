@@ -1,0 +1,47 @@
+> python -m coverage run --branch -m pytest -v --no-header -p no:cacheprovider rentals
+============================= test session starts =============================
+collecting ... collected 19 items
+
+rentals/test_rental.py::test_cost[TC-01] PASSED                          [  5%]
+rentals/test_rental.py::test_cost[TC-02] PASSED                          [ 10%]
+rentals/test_rental.py::test_cost[TC-03] PASSED                          [ 15%]
+rentals/test_rental.py::test_cost[TC-04] PASSED                          [ 21%]
+rentals/test_rental.py::test_cost[TC-05] PASSED                          [ 26%]
+rentals/test_rental.py::test_cost[TC-06] PASSED                          [ 31%]
+rentals/test_rental.py::test_cost[TC-07] PASSED                          [ 36%]
+rentals/test_rental.py::test_cost[TC-08] PASSED                          [ 42%]
+rentals/test_rental.py::test_cost[TC-09] PASSED                          [ 47%]
+rentals/test_rental.py::test_cost[TC-10] PASSED                          [ 52%]
+rentals/test_rental.py::test_cost[TC-11] PASSED                          [ 57%]
+rentals/test_rental.py::test_cost[TC-12] PASSED                          [ 63%]
+rentals/test_rental.py::test_invalid_input[TC-13] PASSED                 [ 68%]
+rentals/test_rental.py::test_invalid_input[TC-14] PASSED                 [ 73%]
+rentals/test_rental.py::test_invalid_input[TC-15] PASSED                 [ 78%]
+rentals/test_rental.py::test_invalid_input[TC-16] PASSED                 [ 84%]
+rentals/test_rental.py::test_invalid_input[TC-17] PASSED                 [ 89%]
+rentals/test_rental.py::test_invalid_input[TC-18] PASSED                 [ 94%]
+rentals/test_rental.py::test_large_rate PASSED                           [100%]
+
+============================= 19 passed in 0.06s ==============================
+> python -m coverage report -m rentals/rental.py
+Name                Stmts   Miss Branch BrPart  Cover   Missing
+---------------------------------------------------------------
+rentals/rental.py      23      0     16      0   100%
+---------------------------------------------------------------
+TOTAL                  23      0     16      0   100%
+> python -m radon raw rentals/rental.py
+rentals/rental.py
+    LOC: 35
+    LLOC: 26
+    SLOC: 25
+    Comments: 1
+    Single comments: 3
+    Multi: 0
+    Blank: 7
+    - Comment Stats
+        (C % L): 3%
+        (C % S): 4%
+        (C + M % L): 3%
+> python -m radon cc -s rentals/rental.py
+rentals/rental.py
+    F 6:0 calculate_rental_cost - B (10)
