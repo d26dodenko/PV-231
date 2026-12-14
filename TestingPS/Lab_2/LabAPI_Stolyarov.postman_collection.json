@@ -1,0 +1,1254 @@
+{
+  "info": {
+    "name": "LabAPI_Stolyarov",
+    "description": "HTTP-интерфейс рулетки Casino. Выберите окружение Casino Roulette Lab 2 и свежий тестовый стенд.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "TC-01 Вращение без сессии",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/games/roulette/spin/",
+            "description": "Вызвать вращение без cookie sessionid. Ожидается HTTP 302."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 302\", () => pm.response.to.have.status(302));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Адрес перенаправления\", () => pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/accounts/login/\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-02 Форма входа",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/login/",
+            "description": "Получить токен для отправки логина. Ожидается HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  const token = pm.response.text().match(/name=\"csrfmiddlewaretoken\" value=\"([^\"]+)\"/);",
+                  "  pm.test(\"Присутствует токен CSRF\", () => pm.expect(token).to.be.an(\"array\"));",
+                  "  if (token) pm.environment.set(\"csrfToken\", token[1]);",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-03 Неверный пароль",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/login/",
+            "description": "Ввести неверный пароль. Ожидается HTTP 200.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{username}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "wrong-password",
+                  "type": "text"
+                },
+                {
+                  "key": "csrfmiddlewaretoken",
+                  "value": "{{csrfToken}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"HTML содержит Неверный логин или пароль\", () => pm.expect(pm.response.text()).to.include(\"Неверный логин или пароль\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-04 Вход игрока",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/login/",
+            "description": "Войти под тестовым игроком и сохранить начальный баланс для сверки. Ожидается HTTP 302.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{username}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                },
+                {
+                  "key": "csrfmiddlewaretoken",
+                  "value": "{{csrfToken}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 302\", () => pm.response.to.have.status(302));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Адрес перенаправления\", () => pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/\"));",
+                  "  pm.test(\"Выдана сессионная cookie\", () => pm.expect(pm.response.headers.all().some(h => h.key.toLowerCase() === \"set-cookie\" && h.value.startsWith(\"sessionid=\"))).to.be.true);",
+                  "  pm.environment.set(\"expectedBalance\", pm.environment.get(\"initialBalance\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Roulette",
+      "item": [
+        {
+          "name": "TC-05 Открытие стола",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/games/roulette/",
+            "description": "Проверить ставку по умолчанию и обновить CSRF после входа. Ожидается HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  const token = pm.response.text().match(/name=\"csrfmiddlewaretoken\" value=\"([^\"]+)\"/);",
+                  "  pm.test(\"Присутствует токен CSRF\", () => pm.expect(token).to.be.an(\"array\"));",
+                  "  if (token) pm.environment.set(\"csrfToken\", token[1]);",
+                  "  pm.test(\"Ставка в форме равна 2.00\", () => pm.expect(Number(pm.response.text().match(/<input[^>]*name=\"bet\"[^>]*value=\"([^\"]+)\"/)?.[1]?.replace(\",\", \".\"))).to.eql(2.00));",
+                  "  pm.test(\"HTML содержит id=\\\"rlBalance\\\"\", () => pm.expect(pm.response.text()).to.include(\"id=\\\"rlBalance\\\"\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-06 GET вместо POST",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/games/roulette/spin/",
+            "description": "Вызвать вращение через GET с действующей сессией. Ожидается HTTP 405."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Разрешён только POST\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.eql(\"POST\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-07 POST без токена CSRF",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/games/roulette/spin/",
+            "description": "Отправить POST с сессионной cookie без CSRF. Ожидается HTTP 403."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Тип ответа HTML\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/html\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-08 Минимум 2.00 на красное",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/games/roulette/",
+            "description": "Сохранить минимальную ставку на красное. Ожидается HTTP 200.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "action",
+                  "value": "save",
+                  "type": "text"
+                },
+                {
+                  "key": "bet",
+                  "value": "2.00",
+                  "type": "text"
+                },
+                {
+                  "key": "bet_on",
+                  "value": "RED",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Ставка в форме равна 2.00\", () => pm.expect(Number(pm.response.text().match(/<input[^>]*name=\"bet\"[^>]*value=\"([^\"]+)\"/)?.[1]?.replace(\",\", \".\"))).to.eql(2.00));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-09 Красное 1, выигрыш ×2",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/games/roulette/spin/",
+            "description": "Выполнить вращение со ставкой 2.00 на RED. Ожидается номер 1 и выплата 4.00. Ожидается HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  const data = pm.response.json();",
+                  "  const r = data.result;",
+                  "  const balance = Math.round((Number(pm.environment.get(\"expectedBalance\")) - 2 + 4) * 100) / 100;",
+                  "  pm.environment.set(\"expectedBalance\", String(balance));",
+                  "  pm.test(\"JSON и ok=true\", () => pm.expect(data.ok).to.be.true);",
+                  "  pm.test(\"Сумма и цвет ставки\", () => pm.expect([r.bet,r.bet_on]).to.eql([\"2.00\",\"RED\"]));",
+                  "  pm.test(\"Номер и цвет\", () => pm.expect([r.number,r.color]).to.eql([1,\"RED\"]));",
+                  "  pm.test(\"Выигрыш, множитель и выплата\", () => pm.expect([r.is_win,r.multiplier,r.win_amount]).to.eql([true,\"2\",\"4.00\"]));",
+                  "  pm.test(\"Баланс после расчёта\", () => pm.expect(Number(r.balance)).to.eql(balance));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-10 Дробная ставка 10.25 на чёрное",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/games/roulette/",
+            "description": "Сохранить ставку с двумя десятичными знаками. Ожидается HTTP 200.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "action",
+                  "value": "save",
+                  "type": "text"
+                },
+                {
+                  "key": "bet",
+                  "value": "10.25",
+                  "type": "text"
+                },
+                {
+                  "key": "bet_on",
+                  "value": "BLACK",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Ставка в форме равна 10.25\", () => pm.expect(Number(pm.response.text().match(/<input[^>]*name=\"bet\"[^>]*value=\"([^\"]+)\"/)?.[1]?.replace(\",\", \".\"))).to.eql(10.25));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-11 Чёрное 2, выигрыш ×2",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/games/roulette/spin/",
+            "description": "Выполнить вращение со ставкой 10.25 на BLACK. Ожидается номер 2 и выплата 20.50. Ожидается HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  const data = pm.response.json();",
+                  "  const r = data.result;",
+                  "  const balance = Math.round((Number(pm.environment.get(\"expectedBalance\")) - 10.25 + 20.5) * 100) / 100;",
+                  "  pm.environment.set(\"expectedBalance\", String(balance));",
+                  "  pm.test(\"JSON и ok=true\", () => pm.expect(data.ok).to.be.true);",
+                  "  pm.test(\"Сумма и цвет ставки\", () => pm.expect([r.bet,r.bet_on]).to.eql([\"10.25\",\"BLACK\"]));",
+                  "  pm.test(\"Номер и цвет\", () => pm.expect([r.number,r.color]).to.eql([2,\"BLACK\"]));",
+                  "  pm.test(\"Выигрыш, множитель и выплата\", () => pm.expect([r.is_win,r.multiplier,r.win_amount]).to.eql([true,\"2\",\"20.50\"]));",
+                  "  pm.test(\"Баланс после расчёта\", () => pm.expect(Number(r.balance)).to.eql(balance));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-12 Ниже минимума",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/games/roulette/",
+            "description": "Проверить сохранение предыдущей ставки и сообщение об ошибке формы. Ожидается HTTP 200.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "action",
+                  "value": "save",
+                  "type": "text"
+                },
+                {
+                  "key": "bet",
+                  "value": "1.99",
+                  "type": "text"
+                },
+                {
+                  "key": "bet_on",
+                  "value": "BLACK",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Ставка в форме равна 10.25\", () => pm.expect(Number(pm.response.text().match(/<input[^>]*name=\"bet\"[^>]*value=\"([^\"]+)\"/)?.[1]?.replace(\",\", \".\"))).to.eql(10.25));",
+                  "  pm.test(\"HTML содержит errorlist\", () => pm.expect(pm.response.text()).to.include(\"errorlist\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-13 Выше максимума",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/games/roulette/",
+            "description": "Проверить сохранение предыдущей ставки и сообщение об ошибке формы. Ожидается HTTP 200.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "action",
+                  "value": "save",
+                  "type": "text"
+                },
+                {
+                  "key": "bet",
+                  "value": "100000.01",
+                  "type": "text"
+                },
+                {
+                  "key": "bet_on",
+                  "value": "BLACK",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Ставка в форме равна 10.25\", () => pm.expect(Number(pm.response.text().match(/<input[^>]*name=\"bet\"[^>]*value=\"([^\"]+)\"/)?.[1]?.replace(\",\", \".\"))).to.eql(10.25));",
+                  "  pm.test(\"HTML содержит errorlist\", () => pm.expect(pm.response.text()).to.include(\"errorlist\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-14 Три десятичных знака",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/games/roulette/",
+            "description": "Проверить сохранение предыдущей ставки и сообщение об ошибке формы. Ожидается HTTP 200.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "action",
+                  "value": "save",
+                  "type": "text"
+                },
+                {
+                  "key": "bet",
+                  "value": "10.251",
+                  "type": "text"
+                },
+                {
+                  "key": "bet_on",
+                  "value": "BLACK",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Ставка в форме равна 10.25\", () => pm.expect(Number(pm.response.text().match(/<input[^>]*name=\"bet\"[^>]*value=\"([^\"]+)\"/)?.[1]?.replace(\",\", \".\"))).to.eql(10.25));",
+                  "  pm.test(\"HTML содержит errorlist\", () => pm.expect(pm.response.text()).to.include(\"errorlist\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-15 Пустая ставка",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/games/roulette/",
+            "description": "Проверить сохранение предыдущей ставки и сообщение об ошибке формы. Ожидается HTTP 200.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "action",
+                  "value": "save",
+                  "type": "text"
+                },
+                {
+                  "key": "bet",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "bet_on",
+                  "value": "BLACK",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Ставка в форме равна 10.25\", () => pm.expect(Number(pm.response.text().match(/<input[^>]*name=\"bet\"[^>]*value=\"([^\"]+)\"/)?.[1]?.replace(\",\", \".\"))).to.eql(10.25));",
+                  "  pm.test(\"HTML содержит errorlist\", () => pm.expect(pm.response.text()).to.include(\"errorlist\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-16 Нечисловая ставка",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/games/roulette/",
+            "description": "Проверить сохранение предыдущей ставки и сообщение об ошибке формы. Ожидается HTTP 200.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "action",
+                  "value": "save",
+                  "type": "text"
+                },
+                {
+                  "key": "bet",
+                  "value": "abc",
+                  "type": "text"
+                },
+                {
+                  "key": "bet_on",
+                  "value": "BLACK",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Ставка в форме равна 10.25\", () => pm.expect(Number(pm.response.text().match(/<input[^>]*name=\"bet\"[^>]*value=\"([^\"]+)\"/)?.[1]?.replace(\",\", \".\"))).to.eql(10.25));",
+                  "  pm.test(\"HTML содержит errorlist\", () => pm.expect(pm.response.text()).to.include(\"errorlist\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-17 Неизвестный цвет",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/games/roulette/",
+            "description": "Проверить сохранение предыдущей ставки и сообщение об ошибке формы. Ожидается HTTP 200.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "action",
+                  "value": "save",
+                  "type": "text"
+                },
+                {
+                  "key": "bet",
+                  "value": "20.00",
+                  "type": "text"
+                },
+                {
+                  "key": "bet_on",
+                  "value": "BLUE",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Ставка в форме равна 10.25\", () => pm.expect(Number(pm.response.text().match(/<input[^>]*name=\"bet\"[^>]*value=\"([^\"]+)\"/)?.[1]?.replace(\",\", \".\"))).to.eql(10.25));",
+                  "  pm.test(\"HTML содержит errorlist\", () => pm.expect(pm.response.text()).to.include(\"errorlist\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-18 Ставка из 1001 цифры",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/games/roulette/",
+            "description": "Проверить сохранение предыдущей ставки и сообщение об ошибке формы. Ожидается HTTP 200.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "action",
+                  "value": "save",
+                  "type": "text"
+                },
+                {
+                  "key": "bet",
+                  "value": "{{longBet}}",
+                  "type": "text"
+                },
+                {
+                  "key": "bet_on",
+                  "value": "BLACK",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Ставка в форме равна 10.25\", () => pm.expect(Number(pm.response.text().match(/<input[^>]*name=\"bet\"[^>]*value=\"([^\"]+)\"/)?.[1]?.replace(\",\", \".\"))).to.eql(10.25));",
+                  "  pm.test(\"HTML содержит errorlist\", () => pm.expect(pm.response.text()).to.include(\"errorlist\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-19 Сломанный JSON",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/games/roulette/",
+            "description": "Отправить незавершённый JSON. Ожидается код отказа. Ожидается HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"action\":\"save\",",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Ставка в форме равна 10.25\", () => pm.expect(Number(pm.response.text().match(/<input[^>]*name=\"bet\"[^>]*value=\"([^\"]+)\"/)?.[1]?.replace(\",\", \".\"))).to.eql(10.25));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-20 Максимум 100000.00 на зеро",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/games/roulette/",
+            "description": "Сохранить максимальную ставку. Ожидается HTTP 200.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "action",
+                  "value": "save",
+                  "type": "text"
+                },
+                {
+                  "key": "bet",
+                  "value": "100000.00",
+                  "type": "text"
+                },
+                {
+                  "key": "bet_on",
+                  "value": "ZERO",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Ставка в форме равна 100000.00\", () => pm.expect(Number(pm.response.text().match(/<input[^>]*name=\"bet\"[^>]*value=\"([^\"]+)\"/)?.[1]?.replace(\",\", \".\"))).to.eql(100000.00));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-21 Зеро 0, выигрыш ×36",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/games/roulette/spin/",
+            "description": "Выполнить вращение со ставкой 100000.00 на ZERO. Ожидается номер 0 и выплата 3600000.00. Ожидается HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  const data = pm.response.json();",
+                  "  const r = data.result;",
+                  "  const balance = Math.round((Number(pm.environment.get(\"expectedBalance\")) - 100000 + 3600000) * 100) / 100;",
+                  "  pm.environment.set(\"expectedBalance\", String(balance));",
+                  "  pm.test(\"JSON и ok=true\", () => pm.expect(data.ok).to.be.true);",
+                  "  pm.test(\"Сумма и цвет ставки\", () => pm.expect([r.bet,r.bet_on]).to.eql([\"100000.00\",\"ZERO\"]));",
+                  "  pm.test(\"Номер и цвет\", () => pm.expect([r.number,r.color]).to.eql([0,\"GREEN\"]));",
+                  "  pm.test(\"Выигрыш, множитель и выплата\", () => pm.expect([r.is_win,r.multiplier,r.win_amount]).to.eql([true,\"36\",\"3600000.00\"]));",
+                  "  pm.test(\"Баланс после расчёта\", () => pm.expect(Number(r.balance)).to.eql(balance));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-22 Номер 36, ставка на зеро проиграла",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/games/roulette/spin/",
+            "description": "Выполнить вращение со ставкой 100000.00 на ZERO. Ожидается номер 36 и выплата 0.00. Ожидается HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  const data = pm.response.json();",
+                  "  const r = data.result;",
+                  "  const balance = Math.round((Number(pm.environment.get(\"expectedBalance\")) - 100000 + 0) * 100) / 100;",
+                  "  pm.environment.set(\"expectedBalance\", String(balance));",
+                  "  pm.test(\"JSON и ok=true\", () => pm.expect(data.ok).to.be.true);",
+                  "  pm.test(\"Сумма и цвет ставки\", () => pm.expect([r.bet,r.bet_on]).to.eql([\"100000.00\",\"ZERO\"]));",
+                  "  pm.test(\"Номер и цвет\", () => pm.expect([r.number,r.color]).to.eql([36,\"RED\"]));",
+                  "  pm.test(\"Выигрыш, множитель и выплата\", () => pm.expect([r.is_win,r.multiplier,r.win_amount]).to.eql([false,null,\"0.00\"]));",
+                  "  pm.test(\"Баланс после расчёта\", () => pm.expect(Number(r.balance)).to.eql(balance));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-23 Выход из комнаты",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/games/roulette/",
+            "description": "Выйти из комнаты с действующим CSRF. Ожидается HTTP 200.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "action",
+                  "value": "leave",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"HTML содержит Вы вышли из комнаты.\", () => pm.expect(pm.response.text()).to.include(\"Вы вышли из комнаты.\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Session",
+      "item": [
+        {
+          "name": "TC-24 Завершение сессии",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/logout/",
+            "description": "Выйти из аккаунта. Ожидается HTTP 302."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 302\", () => pm.response.to.have.status(302));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Адрес перенаправления\", () => pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/accounts/login/\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-25 Стол после выхода",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/games/roulette/",
+            "description": "Открыть стол после выхода. Ожидается HTTP 302."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 302\", () => pm.response.to.have.status(302));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Адрес перенаправления\", () => pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/accounts/login/\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-26 Форма входа второго игрока",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/login/",
+            "description": "Получить новый токен. Ожидается HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  const token = pm.response.text().match(/name=\"csrfmiddlewaretoken\" value=\"([^\"]+)\"/);",
+                  "  pm.test(\"Присутствует токен CSRF\", () => pm.expect(token).to.be.an(\"array\"));",
+                  "  if (token) pm.environment.set(\"csrfToken\", token[1]);",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-27 Вход игрока с нулевым балансом",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/login/",
+            "description": "Войти под второй тестовой учётной записью. Ожидается HTTP 302.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{emptyUsername}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                },
+                {
+                  "key": "csrfmiddlewaretoken",
+                  "value": "{{csrfToken}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 302\", () => pm.response.to.have.status(302));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Выдана сессионная cookie\", () => pm.expect(pm.response.headers.all().some(h => h.key.toLowerCase() === \"set-cookie\" && h.value.startsWith(\"sessionid=\"))).to.be.true);",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-28 Стол второго игрока",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/games/roulette/",
+            "description": "Убедиться, что баланс равен нулю, и обновить CSRF. Ожидается HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  const token = pm.response.text().match(/name=\"csrfmiddlewaretoken\" value=\"([^\"]+)\"/);",
+                  "  pm.test(\"Присутствует токен CSRF\", () => pm.expect(token).to.be.an(\"array\"));",
+                  "  if (token) pm.environment.set(\"csrfToken\", token[1]);",
+                  "  pm.test(\"Нулевой баланс\", () => pm.expect(pm.response.text()).to.match(/id=\"rlBalance\">0[.,]00<\\//));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-29 Недостаточно средств",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/games/roulette/spin/",
+            "description": "Прокрутить колесо со ставкой 2.00 при балансе 0.00. Ожидается HTTP 400."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Ошибка в JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-30 Выход второго игрока",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/accounts/logout/",
+            "description": "Завершить тестовую сессию. Ожидается HTTP 302."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(() => {",
+                  "  pm.test(\"HTTP 302\", () => pm.response.to.have.status(302));",
+                  "  pm.test(\"Время ответа < 2000 мс\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "  pm.test(\"Адрес перенаправления\", () => pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/accounts/login/\"));",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

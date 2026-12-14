@@ -1,0 +1,310 @@
+newman
+
+LabAPI_Stolyarov
+
+□ Auth
+└ TC-01 Вращение без сессии
+  GET http://127.0.0.1:8765/games/roulette/spin/ [302 Found, 353B, 116ms]
+  √  HTTP 302
+  √  Время ответа < 2000 мс
+  √  Адрес перенаправления
+
+└ TC-02 Форма входа
+  GET http://127.0.0.1:8765/accounts/login/ [200 OK, 2.33kB, 28ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  √  Присутствует токен CSRF
+
+└ TC-03 Неверный пароль
+  POST http://127.0.0.1:8765/accounts/login/ [200 OK, 2.33kB, 1045ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  1. HTML содержит Неверный логин или пароль
+
+└ TC-04 Вход игрока
+  POST http://127.0.0.1:8765/accounts/login/ [302 Found, 590B, 862ms]
+  √  HTTP 302
+  √  Время ответа < 2000 мс
+  √  Адрес перенаправления
+  √  Выдана сессионная cookie
+
+□ Roulette
+└ TC-05 Открытие стола
+  GET http://127.0.0.1:8765/games/roulette/ [200 OK, 4.46kB, 33ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  √  Присутствует токен CSRF
+  √  Ставка в форме равна 2.00
+  √  HTML содержит id="rlBalance"
+
+└ TC-06 GET вместо POST
+  GET http://127.0.0.1:8765/games/roulette/spin/ [405 Method Not Allowed, 324B, 6ms]
+  √  HTTP 405
+  √  Время ответа < 2000 мс
+  √  Разрешён только POST
+
+└ TC-07 POST без токена CSRF
+  POST http://127.0.0.1:8765/games/roulette/spin/ [403 Forbidden, 1.56kB, 5ms]
+  √  HTTP 403
+  √  Время ответа < 2000 мс
+  √  Тип ответа HTML
+
+└ TC-08 Минимум 2.00 на красное
+  POST http://127.0.0.1:8765/games/roulette/ [200 OK, 4.61kB, 37ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  √  Ставка в форме равна 2.00
+
+└ TC-09 Красное 1, выигрыш ×2
+  POST http://127.0.0.1:8765/games/roulette/spin/ [200 OK, 455B, 81ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  √  JSON и ok=true
+  √  Сумма и цвет ставки
+  √  Номер и цвет
+  √  Выигрыш, множитель и выплата
+  2. Баланс после расчёта
+
+└ TC-10 Дробная ставка 10.25 на чёрное
+  POST http://127.0.0.1:8765/games/roulette/ [200 OK, 4.61kB, 43ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  √  Ставка в форме равна 10.25
+
+└ TC-11 Чёрное 2, выигрыш ×2
+  POST http://127.0.0.1:8765/games/roulette/spin/ [200 OK, 461B, 79ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  √  JSON и ok=true
+  √  Сумма и цвет ставки
+  √  Номер и цвет
+  √  Выигрыш, множитель и выплата
+  3. Баланс после расчёта
+
+└ TC-12 Ниже минимума
+  POST http://127.0.0.1:8765/games/roulette/ [200 OK, 4.46kB, 29ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  √  Ставка в форме равна 10.25
+  4. HTML содержит errorlist
+
+└ TC-13 Выше максимума
+  POST http://127.0.0.1:8765/games/roulette/ [200 OK, 4.46kB, 25ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  √  Ставка в форме равна 10.25
+  5. HTML содержит errorlist
+
+└ TC-14 Три десятичных знака
+  POST http://127.0.0.1:8765/games/roulette/ [200 OK, 4.46kB, 25ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  √  Ставка в форме равна 10.25
+  6. HTML содержит errorlist
+
+└ TC-15 Пустая ставка
+  POST http://127.0.0.1:8765/games/roulette/ [200 OK, 4.46kB, 24ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  √  Ставка в форме равна 10.25
+  7. HTML содержит errorlist
+
+└ TC-16 Нечисловая ставка
+  POST http://127.0.0.1:8765/games/roulette/ [200 OK, 4.46kB, 25ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  √  Ставка в форме равна 10.25
+  8. HTML содержит errorlist
+
+└ TC-17 Неизвестный цвет
+  POST http://127.0.0.1:8765/games/roulette/ [200 OK, 4.46kB, 25ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  √  Ставка в форме равна 10.25
+  9. HTML содержит errorlist
+
+└ TC-18 Ставка из 1001 цифры
+  POST http://127.0.0.1:8765/games/roulette/ [200 OK, 4.46kB, 26ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  √  Ставка в форме равна 10.25
+ 10. HTML содержит errorlist
+
+└ TC-19 Сломанный JSON
+  POST http://127.0.0.1:8765/games/roulette/ [200 OK, 4.46kB, 25ms]
+ 11. HTTP 400
+  √  Время ответа < 2000 мс
+  √  Ставка в форме равна 10.25
+
+└ TC-20 Максимум 100000.00 на зеро
+  POST http://127.0.0.1:8765/games/roulette/ [200 OK, 4.61kB, 42ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  √  Ставка в форме равна 100000.00
+
+└ TC-21 Зеро 0, выигрыш ×36
+  POST http://127.0.0.1:8765/games/roulette/spin/ [200 OK, 470B, 84ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  √  JSON и ok=true
+  √  Сумма и цвет ставки
+  √  Номер и цвет
+  √  Выигрыш, множитель и выплата
+ 12. Баланс после расчёта
+
+└ TC-22 Номер 36, ставка на зеро проиграла
+  POST http://127.0.0.1:8765/games/roulette/spin/ [200 OK, 465B, 65ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  √  JSON и ok=true
+  √  Сумма и цвет ставки
+  √  Номер и цвет
+  √  Выигрыш, множитель и выплата
+ 13. Баланс после расчёта
+
+└ TC-23 Выход из комнаты
+  POST http://127.0.0.1:8765/games/roulette/ [200 OK, 1.69kB, 34ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  √  HTML содержит Вы вышли из комнаты.
+
+□ Session
+└ TC-24 Завершение сессии
+  GET http://127.0.0.1:8765/accounts/logout/ [302 Found, 424B, 22ms]
+  √  HTTP 302
+  √  Время ответа < 2000 мс
+  √  Адрес перенаправления
+
+└ TC-25 Стол после выхода
+  GET http://127.0.0.1:8765/games/roulette/ [302 Found, 348B, 2ms]
+  √  HTTP 302
+  √  Время ответа < 2000 мс
+  √  Адрес перенаправления
+
+└ TC-26 Форма входа второго игрока
+  GET http://127.0.0.1:8765/accounts/login/ [200 OK, 2.33kB, 3ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  √  Присутствует токен CSRF
+
+└ TC-27 Вход игрока с нулевым балансом
+  POST http://127.0.0.1:8765/accounts/login/ [302 Found, 590B, 891ms]
+  √  HTTP 302
+  √  Время ответа < 2000 мс
+  √  Выдана сессионная cookie
+
+└ TC-28 Стол второго игрока
+  GET http://127.0.0.1:8765/games/roulette/ [200 OK, 4.46kB, 22ms]
+  √  HTTP 200
+  √  Время ответа < 2000 мс
+  √  Присутствует токен CSRF
+  √  Нулевой баланс
+
+└ TC-29 Недостаточно средств
+  POST http://127.0.0.1:8765/games/roulette/spin/ [500 Internal Server Error, 461B, 40ms]
+ 14. HTTP 400
+  √  Время ответа < 2000 мс
+ 15. Ошибка в JSON
+
+└ TC-30 Выход второго игрока
+  GET http://127.0.0.1:8765/accounts/logout/ [302 Found, 424B, 35ms]
+  √  HTTP 302
+  √  Время ответа < 2000 мс
+  √  Адрес перенаправления
+
+┌─────────────────────────┬────────────────────┬────────────────────┐
+│                         │           executed │             failed │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              iterations │                  1 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│                requests │                 30 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│            test-scripts │                 30 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│      prerequest-scripts │                  0 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              assertions │                117 │                 15 │
+├─────────────────────────┴────────────────────┴────────────────────┤
+│ total run duration: 6.2s                                          │
+├───────────────────────────────────────────────────────────────────┤
+│ total data received: 61.56kB (approx)                             │
+├───────────────────────────────────────────────────────────────────┤
+│ average response time: 125ms [min: 2ms, max: 1045ms, s.d.: 271ms] │
+└───────────────────────────────────────────────────────────────────┘
+
+[31m   # [39m[31m failure        [39m[31m detail                                                                                   [39m
+[90m     [39m[90m                [39m[90m                                                                                          [39m
+ 01.  AssertionError  HTML содержит Неверный логин или пароль                                                  
+                      expected '\n<!doctype html>\n<html lang="ru">\n…' to include 'Неверный логин или пароль' 
+                      at assertion:2 in test-script                                                            
+                      inside "Auth / TC-03 Неверный пароль"                                                    
+[90m     [39m[90m                [39m[90m                                                                                          [39m
+ 02.  AssertionError  Баланс после расчёта                                                                     
+                      expected 200000 to deeply equal 200002                                                   
+                      at assertion:6 in test-script                                                            
+                      inside "Roulette / TC-09 Красное 1, выигрыш ×2"                                          
+[90m     [39m[90m                [39m[90m                                                                                          [39m
+ 03.  AssertionError  Баланс после расчёта                                                                     
+                      expected 200002 to deeply equal 200012.25                                                
+                      at assertion:6 in test-script                                                            
+                      inside "Roulette / TC-11 Чёрное 2, выигрыш ×2"                                           
+[90m     [39m[90m                [39m[90m                                                                                          [39m
+ 04.  AssertionError  HTML содержит errorlist                                                                  
+                      expected '\n<!doctype html>\n<html lang="ru">\n…' to include 'errorlist'                 
+                      at assertion:3 in test-script                                                            
+                      inside "Roulette / TC-12 Ниже минимума"                                                  
+[90m     [39m[90m                [39m[90m                                                                                          [39m
+ 05.  AssertionError  HTML содержит errorlist                                                                  
+                      expected '\n<!doctype html>\n<html lang="ru">\n…' to include 'errorlist'                 
+                      at assertion:3 in test-script                                                            
+                      inside "Roulette / TC-13 Выше максимума"                                                 
+[90m     [39m[90m                [39m[90m                                                                                          [39m
+ 06.  AssertionError  HTML содержит errorlist                                                                  
+                      expected '\n<!doctype html>\n<html lang="ru">\n…' to include 'errorlist'                 
+                      at assertion:3 in test-script                                                            
+                      inside "Roulette / TC-14 Три десятичных знака"                                           
+[90m     [39m[90m                [39m[90m                                                                                          [39m
+ 07.  AssertionError  HTML содержит errorlist                                                                  
+                      expected '\n<!doctype html>\n<html lang="ru">\n…' to include 'errorlist'                 
+                      at assertion:3 in test-script                                                            
+                      inside "Roulette / TC-15 Пустая ставка"                                                  
+[90m     [39m[90m                [39m[90m                                                                                          [39m
+ 08.  AssertionError  HTML содержит errorlist                                                                  
+                      expected '\n<!doctype html>\n<html lang="ru">\n…' to include 'errorlist'                 
+                      at assertion:3 in test-script                                                            
+                      inside "Roulette / TC-16 Нечисловая ставка"                                              
+[90m     [39m[90m                [39m[90m                                                                                          [39m
+ 09.  AssertionError  HTML содержит errorlist                                                                  
+                      expected '\n<!doctype html>\n<html lang="ru">\n…' to include 'errorlist'                 
+                      at assertion:3 in test-script                                                            
+                      inside "Roulette / TC-17 Неизвестный цвет"                                               
+[90m     [39m[90m                [39m[90m                                                                                          [39m
+ 10.  AssertionError  HTML содержит errorlist                                                                  
+                      expected '\n<!doctype html>\n<html lang="ru">\n…' to include 'errorlist'                 
+                      at assertion:3 in test-script                                                            
+                      inside "Roulette / TC-18 Ставка из 1001 цифры"                                           
+[90m     [39m[90m                [39m[90m                                                                                          [39m
+ 11.  AssertionError  HTTP 400                                                                                 
+                      expected response to have status code 400 but got 200                                    
+                      at assertion:0 in test-script                                                            
+                      inside "Roulette / TC-19 Сломанный JSON"                                                 
+[90m     [39m[90m                [39m[90m                                                                                          [39m
+ 12.  AssertionError  Баланс после расчёта                                                                     
+                      expected 200012.25 to deeply equal 3700012.25                                            
+                      at assertion:6 in test-script                                                            
+                      inside "Roulette / TC-21 Зеро 0, выигрыш ×36"                                            
+[90m     [39m[90m                [39m[90m                                                                                          [39m
+ 13.  AssertionError  Баланс после расчёта                                                                     
+                      expected 3700012.25 to deeply equal 3600012.25                                           
+                      at assertion:6 in test-script                                                            
+                      inside "Roulette / TC-22 Номер 36, ставка на зеро проиграла"                             
+[90m     [39m[90m                [39m[90m                                                                                          [39m
+ 14.  AssertionError  HTTP 400                                                                                 
+                      expected response to have status code 400 but got 500                                    
+                      at assertion:0 in test-script                                                            
+                      inside "Session / TC-29 Недостаточно средств"                                            
+[90m     [39m[90m                [39m[90m                                                                                          [39m
+ 15.  AssertionError  Ошибка в JSON                                                                            
+                      expected 'text/html; charset=utf-8' to include 'application/json'                        
+                      at assertion:2 in test-script                                                            
+                      inside "Session / TC-29 Недостаточно средств"                                            
