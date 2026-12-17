@@ -1,0 +1,61 @@
+CI demo: unit
+Casino CI  |  local run (workflow commands + needs)
+
+[unit] Lint Casino source
+All checks passed!
+
+[unit] Lint lab source
+All checks passed!
+
+[unit] Unit tests
+============================= test session starts =============================
+platform win32 -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- .venv\Scripts\python.exe
+cachedir: .pytest_cache
+django: version: 6.1.4, settings: casino_lab_settings (from ini)
+rootdir: .
+configfile: pytest.ini
+plugins: cov-7.1.0, django-4.14.0, playwright-0.10.0
+collecting ... collected 20 items
+
+tests/unit/test_demo_failure.py::test_demo_failure FAILED                [  5%]
+tests/unit/test_rules.py::test_roulette_accepts_allowed_stakes[2.00-RED] PASSED [ 10%]
+tests/unit/test_rules.py::test_roulette_accepts_allowed_stakes[100000.00-ZERO] PASSED [ 15%]
+tests/unit/test_rules.py::test_roulette_accepts_allowed_stakes[10.25-BLACK] PASSED [ 20%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[1.99-RED-bet-min_value] PASSED [ 25%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[100000.01-RED-bet-max_value] PASSED [ 30%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[10.251-RED-bet-max_decimal_places] PASSED [ 35%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[-RED-bet-required] PASSED [ 40%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[abc-RED-bet-invalid] PASSED [ 45%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[2.00-BLUE-bet_on-invalid_choice] PASSED [ 50%]
+tests/unit/test_rules.py::test_slot_bet_lower_limit[2.00-True] PASSED    [ 55%]
+tests/unit/test_rules.py::test_slot_bet_lower_limit[1.99-False] PASSED   [ 60%]
+tests/unit/test_rules.py::test_roulette_colors[0-GREEN] PASSED           [ 65%]
+tests/unit/test_rules.py::test_roulette_colors[1-RED] PASSED             [ 70%]
+tests/unit/test_rules.py::test_roulette_colors[2-BLACK] PASSED           [ 75%]
+tests/unit/test_rules.py::test_roulette_colors[36-RED] PASSED            [ 80%]
+tests/unit/test_rules.py::test_money_rounding[12.349-12.34] PASSED       [ 85%]
+tests/unit/test_rules.py::test_money_rounding[-1.239--1.23] PASSED       [ 90%]
+tests/unit/test_rules.py::test_money_rounding[0-0.00] PASSED             [ 95%]
+tests/unit/test_rules.py::test_decimal_metadata_is_json_serializable PASSED [100%]
+
+================================== FAILURES ===================================
+______________________________ test_demo_failure ______________________________
+
+    def test_demo_failure():
+>       assert 105 == 100
+E       assert 105 == 100
+
+tests\unit\test_demo_failure.py:2: AssertionError
+- generated xml file: .\artifacts\unit.xml -
+=========================== short test summary info ===========================
+FAILED tests/unit/test_demo_failure.py::test_demo_failure - assert 105 == 100
+======================== 1 failed, 19 passed in 0.42s =========================
+[unit] exit code 1
+
+JOB             STATUS
+unit            failure
+integration     skipped
+security        skipped
+e2e             skipped
+build           skipped
+release         skipped

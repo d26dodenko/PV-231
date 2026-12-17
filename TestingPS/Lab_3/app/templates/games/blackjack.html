@@ -1,0 +1,71 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Блэкджек{% endblock %}
+
+{% block content %}
+<section class="page bj"
+  data-bj-root
+  data-url-state="{% url 'games:blackjack_state' %}"
+  data-url-action="{% url 'games:blackjack_action' %}"
+  data-assets-base="{% static 'resourses/' %}"
+>
+  <header class="page__header">
+    <h1 class="h1">Блэкджек</h1>
+  </header>
+
+  {% if error %}
+    <div class="card">{{ error }}</div>
+  {% else %}
+    <div class="card">
+      <div class="kpi">
+        <div class="kpi__item">
+          <div class="kpi__label">Ваше место</div>
+          <div class="kpi__value">{{ seat_no }}</div>
+        </div>
+        <div class="kpi__item">
+          <div class="kpi__label">Раунд</div>
+          <div class="kpi__value" id="bjRound">—</div>
+        </div>
+        <div class="kpi__item">
+          <div class="kpi__label">Фаза</div>
+          <div class="kpi__value" id="bjPhase">—</div>
+        </div>
+        <div class="kpi__item">
+          <div class="kpi__label">Ход</div>
+          <div class="kpi__value" id="bjTurn">—</div>
+        </div>
+        <div class="kpi__item">
+          <div class="kpi__label">Таймер</div>
+          <div class="kpi__value" id="bjTimer">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bj__table">
+      <div class="card">
+        <div class="card__title">Дилер</div>
+        <div id="bjDealerHand" class="bj__hand"></div>
+        <div id="bjDealerValue" class="muted" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card__title">Действия</div>
+        <div class="field" style="margin-top:10px;">
+          <label class="label" for="bjBet">Ставка</label>
+          <input class="input" id="bjBet" type="number" min="2" step="1" value="10" />
+        </div>
+
+        <div class="bj__controls">
+          <button class="btn btn--secondary" type="button" data-bj-hit>КАРТА</button>
+          <button class="btn btn--secondary" type="button" data-bj-stand>СТОП</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="bjSeats"></div>
+
+    <script src="{% static 'js/blackjack.js' %}"></script>
+  {% endif %}
+</section>
+{% endblock %}

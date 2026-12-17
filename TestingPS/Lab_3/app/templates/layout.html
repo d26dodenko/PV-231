@@ -1,0 +1,55 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}WWgames{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="icon" href="{% static 'favicon.ico' %}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="{% url 'casino:lobby' %}">WWgames</a>
+
+      <nav class="nav">
+        <a class="nav__link" href="{% url 'casino:lobby' %}">Лобби</a>
+        <a class="nav__link" href="{% url 'games:slot_fruits' %}">Фрукты</a>
+        <a class="nav__link" href="{% url 'games:slot_bonus' %}">Бонусы</a>
+        <a class="nav__link" href="{% url 'games:roulette' %}">Рулетка</a>
+        <a class="nav__link" href="{% url 'games:blackjack' %}">Блэкджек</a>
+
+        {% if user.is_authenticated %}
+          {% if user.is_staff or user.is_superuser or user.role|default:''|upper == 'ADMIN' or is_admin %}
+            <a class="nav__link" href="{% url 'casino:admin_dashboard' %}">Админ</a>
+          {% endif %}
+        {% endif %}
+      </nav>
+
+      <div class="topbar__right">
+        {% if user.is_authenticated %}
+          <span class="userpill">{{ user.username }}</span>
+          <a class="btn btn--ghost" href="{% url 'accounts:logout' %}">Выйти</a>
+        {% else %}
+          <a class="btn btn--ghost" href="{% url 'accounts:login' %}">Войти</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      <div class="flash">
+        {% for message in messages %}
+          <div class="flash__item">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

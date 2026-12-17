@@ -1,0 +1,88 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Лобби{% endblock %}
+
+{% block content %}
+<section class="page">
+  <header class="page__header">
+    <h1 class="h1">Лобби</h1>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card__title">Кошелёк</div>
+
+      {% if player %}
+        <div class="kpi">
+          <div class="kpi__item">
+            <div class="kpi__label">Баланс</div>
+            <div class="kpi__value">{{ player.balance }}</div>
+          </div>
+          <div class="kpi__item">
+            <div class="kpi__label">USD</div>
+            <div class="kpi__value"> </div>
+          </div>
+        </div>
+
+        <div class="wallet">
+          <form class="wallet__row" method="post" action="{% url 'casino:wallet_deposit' %}">
+            {% csrf_token %}
+            <div class="field">
+              <label class="label" for="depAmount">Сумма</label>
+              <input class="input" id="depAmount" type="number" name="amount" min="1" step="1" placeholder="Сумма" required>
+            </div>
+            <div class="field">
+              <label class="label" for="depMethod">Метод</label>
+              <select id="depMethod" name="method" required>
+                <option value="sber">Sber</option>
+                <option value="usdt">USDT</option>
+                <option value="eth">ETH</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column:1/-1;">
+              <label class="label" for="depPromo">Промокод</label>
+              <input class="input" id="depPromo" type="text" name="promo" placeholder="Промокод (необязательно)">
+            </div>
+            <div class="wallet__actions" style="grid-column:1/-1;">
+              <button class="btn btn--secondary" type="submit">Пополнить</button>
+            </div>
+          </form>
+
+          <form class="wallet__row" method="post" action="{% url 'casino:wallet_withdraw' %}">
+            {% csrf_token %}
+            <div class="field">
+              <label class="label" for="wdrAmount">Вывод</label>
+              <input class="input" id="wdrAmount" type="number" name="amount" min="1" step="1" placeholder="Сумма" required>
+            </div>
+            <div></div>
+            <div class="wallet__actions" style="grid-column:1/-1;">
+              <button class="btn btn--secondary" type="submit">Вывести</button>
+            </div>
+          </form>
+        </div>
+      {% else %}
+        <div class="muted">Профиль игрока не найден для этого аккаунта.</div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card__title">Игры</div>
+      <div class="games">
+        <a class="game" href="{% url 'games:slot_fruits' %}">
+          <div class="game__name">Фрукты</div>
+        </a>
+        <a class="game" href="{% url 'games:slot_bonus' %}">
+          <div class="game__name">Bonus Storm</div>
+        </a>
+        <a class="game" href="{% url 'games:roulette' %}">
+          <div class="game__name">Рулетка</div>
+        </a>
+        <a class="game" href="{% url 'games:blackjack' %}">
+          <div class="game__name">Блэкджек</div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

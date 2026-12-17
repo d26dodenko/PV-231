@@ -1,0 +1,210 @@
+CI demo: e2e
+Casino CI  |  local run (workflow commands + needs)
+
+[unit] Lint Casino source
+All checks passed!
+
+[unit] Lint lab source
+All checks passed!
+
+[unit] Unit tests
+============================= test session starts =============================
+platform win32 -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- .venv\Scripts\python.exe
+cachedir: .pytest_cache
+django: version: 6.1.4, settings: casino_lab_settings (from ini)
+rootdir: .
+configfile: pytest.ini
+plugins: cov-7.1.0, django-4.14.0, playwright-0.10.0
+collecting ... collected 19 items
+
+tests/unit/test_rules.py::test_roulette_accepts_allowed_stakes[2.00-RED] PASSED [  5%]
+tests/unit/test_rules.py::test_roulette_accepts_allowed_stakes[100000.00-ZERO] PASSED [ 10%]
+tests/unit/test_rules.py::test_roulette_accepts_allowed_stakes[10.25-BLACK] PASSED [ 15%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[1.99-RED-bet-min_value] PASSED [ 21%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[100000.01-RED-bet-max_value] PASSED [ 26%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[10.251-RED-bet-max_decimal_places] PASSED [ 31%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[-RED-bet-required] PASSED [ 36%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[abc-RED-bet-invalid] PASSED [ 42%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[2.00-BLUE-bet_on-invalid_choice] PASSED [ 47%]
+tests/unit/test_rules.py::test_slot_bet_lower_limit[2.00-True] PASSED    [ 52%]
+tests/unit/test_rules.py::test_slot_bet_lower_limit[1.99-False] PASSED   [ 57%]
+tests/unit/test_rules.py::test_roulette_colors[0-GREEN] PASSED           [ 63%]
+tests/unit/test_rules.py::test_roulette_colors[1-RED] PASSED             [ 68%]
+tests/unit/test_rules.py::test_roulette_colors[2-BLACK] PASSED           [ 73%]
+tests/unit/test_rules.py::test_roulette_colors[36-RED] PASSED            [ 78%]
+tests/unit/test_rules.py::test_money_rounding[12.349-12.34] PASSED       [ 84%]
+tests/unit/test_rules.py::test_money_rounding[-1.239--1.23] PASSED       [ 89%]
+tests/unit/test_rules.py::test_money_rounding[0-0.00] PASSED             [ 94%]
+tests/unit/test_rules.py::test_decimal_metadata_is_json_serializable PASSED [100%]
+
+- generated xml file: .\artifacts\unit.xml -
+============================= 19 passed in 0.20s ==============================
+
+[integration] Integration tests and 80% coverage gate
+============================= test session starts =============================
+platform win32 -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- .venv\Scripts\python.exe
+cachedir: .pytest_cache
+django: version: 6.1.4, settings: casino_lab_settings (from ini)
+rootdir: .
+configfile: pytest.ini
+plugins: cov-7.1.0, django-4.14.0, playwright-0.10.0
+collecting ... collected 28 items
+
+tests/integration/test_casino.py::test_login_logout_releases_seat PASSED [  3%]
+tests/integration/test_casino.py::test_spin_writes_debit_payout_and_updated_balance PASSED [  7%]
+tests/integration/test_casino.py::test_deposit_and_withdraw_record_exact_amounts PASSED [ 10%]
+tests/integration/test_casino.py::test_wallet_rejects_zero_without_transaction[apply_deposit] PASSED [ 14%]
+tests/integration/test_casino.py::test_wallet_rejects_zero_without_transaction[apply_withdraw] PASSED [ 17%]
+tests/integration/test_casino.py::test_game_rejects_negative_amount[apply_bet] PASSED [ 21%]
+tests/integration/test_casino.py::test_game_rejects_negative_amount[apply_win] PASSED [ 25%]
+tests/integration/test_casino.py::test_insufficient_funds_do_not_touch_ledger[apply_bet] PASSED [ 28%]
+tests/integration/test_casino.py::test_insufficient_funds_do_not_touch_ledger[apply_withdraw] PASSED [ 32%]
+tests/unit/test_rules.py::test_roulette_accepts_allowed_stakes[2.00-RED] PASSED [ 35%]
+tests/unit/test_rules.py::test_roulette_accepts_allowed_stakes[100000.00-ZERO] PASSED [ 39%]
+tests/unit/test_rules.py::test_roulette_accepts_allowed_stakes[10.25-BLACK] PASSED [ 42%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[1.99-RED-bet-min_value] PASSED [ 46%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[100000.01-RED-bet-max_value] PASSED [ 50%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[10.251-RED-bet-max_decimal_places] PASSED [ 53%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[-RED-bet-required] PASSED [ 57%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[abc-RED-bet-invalid] PASSED [ 60%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[2.00-BLUE-bet_on-invalid_choice] PASSED [ 64%]
+tests/unit/test_rules.py::test_slot_bet_lower_limit[2.00-True] PASSED    [ 67%]
+tests/unit/test_rules.py::test_slot_bet_lower_limit[1.99-False] PASSED   [ 71%]
+tests/unit/test_rules.py::test_roulette_colors[0-GREEN] PASSED           [ 75%]
+tests/unit/test_rules.py::test_roulette_colors[1-RED] PASSED             [ 78%]
+tests/unit/test_rules.py::test_roulette_colors[2-BLACK] PASSED           [ 82%]
+tests/unit/test_rules.py::test_roulette_colors[36-RED] PASSED            [ 85%]
+tests/unit/test_rules.py::test_money_rounding[12.349-12.34] PASSED       [ 89%]
+tests/unit/test_rules.py::test_money_rounding[-1.239--1.23] PASSED       [ 92%]
+tests/unit/test_rules.py::test_money_rounding[0-0.00] PASSED             [ 96%]
+tests/unit/test_rules.py::test_decimal_metadata_is_json_serializable PASSED [100%]
+
+- generated xml file: .\artifacts\pytest.xml -
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.13.7-final-0 _______________
+
+Name                                      Stmts   Miss Branch BrPart   Cover   Missing
+--------------------------------------------------------------------------------------
+app\apps\accounts\views.py                   19      0      6      1  96.00%   13->24
+app\apps\casino_core\services\ledger.py      83      5     28      5  90.99%   30-31, 33-34, 36, 103->109, 130->134
+app\apps\games\forms.py                       7      0      0      0 100.00%
+--------------------------------------------------------------------------------------
+TOTAL                                       109      5     34      6  92.31%
+Coverage HTML written to dir artifacts/coverage-html
+Coverage XML written to file artifacts/coverage.xml
+Required test coverage of 80.0% reached. Total coverage: 92.31%
+============================= 28 passed in 1.27s ==============================
+
+[security] Bandit security gate
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+Working... ---------------------------------------- 100% 0:00:00
+[json]	INFO	JSON output written to file: artifacts\bandit.json
+SECURITY GATE PASSED: no HIGH findings (20 total findings)
+
+[e2e] Playwright tests
+============================= test session starts =============================
+platform win32 -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- .venv\Scripts\python.exe
+cachedir: .pytest_cache
+django: version: 6.1.4, settings: casino_lab_settings (from ini)
+rootdir: .
+configfile: pytest.ini
+plugins: cov-7.1.0, django-4.14.0, playwright-0.10.0
+collecting ... collected 8 items
+
+tests/e2e/test_browser.py::test_guest_redirects_to_login[chromium] PASSED [ 12%]
+tests/e2e/test_browser.py::test_player_signs_in[chromium] PASSED         [ 25%]
+tests/e2e/test_browser.py::test_player_finds_roulette_in_lobby[chromium] PASSED [ 37%]
+tests/e2e/test_browser.py::test_player_saves_stake[chromium] PASSED      [ 50%]
+tests/e2e/test_browser.py::test_player_deposits_to_test_wallet[chromium] PASSED [ 62%]
+tests/e2e/test_browser.py::test_player_gets_payout[chromium] PASSED      [ 75%]
+tests/e2e/test_browser.py::test_player_logs_out_and_loses_access[chromium] PASSED [ 87%]
+tests/e2e/test_browser.py::test_table_balance_updates_after_payout[chromium] FAILED [100%]
+
+================================== FAILURES ===================================
+______________ test_table_balance_updates_after_payout[chromium] ______________
+
+page = <Page url='http://localhost:49566/games/roulette/'>
+signed_in = <pages.LobbyPage object at 0x000001FEBEDB3790>
+roulette_table = (<Game: Roulette (roulette)>, <RoomSeat: ROULETTE:1>)
+
+    @pytest.mark.xfail(strict=True, raises=StaleTableBalance, reason="D-01 из ЛР №2: после спина виден баланс до расчёта")
+    def test_table_balance_updates_after_payout(page, signed_in, roulette_table):
+        page.clock.install()
+        signed_in.roulette.click()
+        roulette = RoulettePage(page)
+        roulette.save_bet("5.00", "RED")
+        page.clock.run_for(5000)
+        expect(roulette.win).to_have_text("10.00")
+        try:
+>           expect(roulette.balance).to_have_text(re.compile(r"105[.,]00"), timeout=1500)
+E           AssertionError: Locator expected to have text 're.compile('105[.,]00')'
+E           Actual value: 100.00
+E           Call log:
+E             - Expect "to_have_text" locator("#rlBalance") with timeout 1500ms
+E             - waiting for locator("#rlBalance")
+E               15 × locator resolved to <span id="rlBalance">100.00</span>
+E                  - unexpected value "100.00"
+E
+E           Aria snapshot:
+E           - text: "100.00"
+
+tests\e2e\test_browser.py:91: AssertionError
+
+The above exception was the direct cause of the following exception:
+
+page = <Page url='http://localhost:49566/games/roulette/'>
+signed_in = <pages.LobbyPage object at 0x000001FEBEDB3790>
+roulette_table = (<Game: Roulette (roulette)>, <RoomSeat: ROULETTE:1>)
+
+    @pytest.mark.xfail(strict=True, raises=StaleTableBalance, reason="D-01 из ЛР №2: после спина виден баланс до расчёта")
+    def test_table_balance_updates_after_payout(page, signed_in, roulette_table):
+        page.clock.install()
+        signed_in.roulette.click()
+        roulette = RoulettePage(page)
+        roulette.save_bet("5.00", "RED")
+        page.clock.run_for(5000)
+        expect(roulette.win).to_have_text("10.00")
+        try:
+            expect(roulette.balance).to_have_text(re.compile(r"105[.,]00"), timeout=1500)
+        except AssertionError as error:
+            if re.fullmatch(r"100[.,]00", roulette.balance.inner_text()):
+>               raise StaleTableBalance(str(error)) from error
+E               test_browser.StaleTableBalance: Locator expected to have text 're.compile('105[.,]00')'
+E               Actual value: 100.00
+E               Call log:
+E                 - Expect "to_have_text" locator("#rlBalance") with timeout 1500ms
+E                 - waiting for locator("#rlBalance")
+E                   15 × locator resolved to <span id="rlBalance">100.00</span>
+E                      - unexpected value "100.00"
+E
+E               Aria snapshot:
+E               - text: "100.00"
+
+tests\e2e\test_browser.py:94: StaleTableBalance
+-------------------------- Captured stderr teardown ---------------------------
+Destroying test database for alias 'default'...
+
+============================== warnings summary ===============================
+tests/e2e/test_browser.py::test_guest_redirects_to_login[chromium]
+  .venv\Lib\site-packages\_pytest\fixtures.py:1392: PytestRemovedIn10Warning: Session-scoped fixtures defined as instance methods are deprecated.
+  Instance attributes set in the 'base_url' fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use a @classmethod decorator below @pytest.fixture and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: .\artifacts\e2e.xml -
+=================== 1 failed, 7 passed, 1 warning in 8.68s ====================
+[e2e] exit code 1
+
+JOB             STATUS
+unit            success
+integration     success
+security        success
+e2e             failure
+build           skipped
+release         skipped

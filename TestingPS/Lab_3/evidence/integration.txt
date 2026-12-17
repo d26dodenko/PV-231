@@ -1,0 +1,128 @@
+CI demo: integration
+Casino CI  |  local run (workflow commands + needs)
+
+[unit] Lint Casino source
+All checks passed!
+
+[unit] Lint lab source
+All checks passed!
+
+[unit] Unit tests
+============================= test session starts =============================
+platform win32 -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- .venv\Scripts\python.exe
+cachedir: .pytest_cache
+django: version: 6.1.4, settings: casino_lab_settings (from ini)
+rootdir: .
+configfile: pytest.ini
+plugins: cov-7.1.0, django-4.14.0, playwright-0.10.0
+collecting ... collected 19 items
+
+tests/unit/test_rules.py::test_roulette_accepts_allowed_stakes[2.00-RED] PASSED [  5%]
+tests/unit/test_rules.py::test_roulette_accepts_allowed_stakes[100000.00-ZERO] PASSED [ 10%]
+tests/unit/test_rules.py::test_roulette_accepts_allowed_stakes[10.25-BLACK] PASSED [ 15%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[1.99-RED-bet-min_value] PASSED [ 21%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[100000.01-RED-bet-max_value] PASSED [ 26%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[10.251-RED-bet-max_decimal_places] PASSED [ 31%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[-RED-bet-required] PASSED [ 36%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[abc-RED-bet-invalid] PASSED [ 42%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[2.00-BLUE-bet_on-invalid_choice] PASSED [ 47%]
+tests/unit/test_rules.py::test_slot_bet_lower_limit[2.00-True] PASSED    [ 52%]
+tests/unit/test_rules.py::test_slot_bet_lower_limit[1.99-False] PASSED   [ 57%]
+tests/unit/test_rules.py::test_roulette_colors[0-GREEN] PASSED           [ 63%]
+tests/unit/test_rules.py::test_roulette_colors[1-RED] PASSED             [ 68%]
+tests/unit/test_rules.py::test_roulette_colors[2-BLACK] PASSED           [ 73%]
+tests/unit/test_rules.py::test_roulette_colors[36-RED] PASSED            [ 78%]
+tests/unit/test_rules.py::test_money_rounding[12.349-12.34] PASSED       [ 84%]
+tests/unit/test_rules.py::test_money_rounding[-1.239--1.23] PASSED       [ 89%]
+tests/unit/test_rules.py::test_money_rounding[0-0.00] PASSED             [ 94%]
+tests/unit/test_rules.py::test_decimal_metadata_is_json_serializable PASSED [100%]
+
+- generated xml file: .\artifacts\unit.xml -
+============================= 19 passed in 0.21s ==============================
+
+[integration] Integration tests and 80% coverage gate
+============================= test session starts =============================
+platform win32 -- Python 3.13.7, pytest-9.2.0, pluggy-1.7.0 -- .venv\Scripts\python.exe
+cachedir: .pytest_cache
+django: version: 6.1.4, settings: casino_lab_settings (from ini)
+rootdir: .
+configfile: pytest.ini
+plugins: cov-7.1.0, django-4.14.0, playwright-0.10.0
+collecting ... collected 29 items
+
+tests/integration/test_casino.py::test_login_logout_releases_seat PASSED [  3%]
+tests/integration/test_casino.py::test_spin_writes_debit_payout_and_updated_balance PASSED [  6%]
+tests/integration/test_casino.py::test_deposit_and_withdraw_record_exact_amounts PASSED [ 10%]
+tests/integration/test_casino.py::test_wallet_rejects_zero_without_transaction[apply_deposit] PASSED [ 13%]
+tests/integration/test_casino.py::test_wallet_rejects_zero_without_transaction[apply_withdraw] PASSED [ 17%]
+tests/integration/test_casino.py::test_game_rejects_negative_amount[apply_bet] PASSED [ 20%]
+tests/integration/test_casino.py::test_game_rejects_negative_amount[apply_win] PASSED [ 24%]
+tests/integration/test_casino.py::test_insufficient_funds_do_not_touch_ledger[apply_bet] PASSED [ 27%]
+tests/integration/test_casino.py::test_insufficient_funds_do_not_touch_ledger[apply_withdraw] PASSED [ 31%]
+tests/unit/test_rules.py::test_roulette_accepts_allowed_stakes[2.00-RED] PASSED [ 34%]
+tests/unit/test_rules.py::test_roulette_accepts_allowed_stakes[100000.00-ZERO] PASSED [ 37%]
+tests/unit/test_rules.py::test_roulette_accepts_allowed_stakes[10.25-BLACK] PASSED [ 41%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[1.99-RED-bet-min_value] PASSED [ 44%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[100000.01-RED-bet-max_value] PASSED [ 48%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[10.251-RED-bet-max_decimal_places] PASSED [ 51%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[-RED-bet-required] PASSED [ 55%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[abc-RED-bet-invalid] PASSED [ 58%]
+tests/unit/test_rules.py::test_roulette_rejects_bad_stakes[2.00-BLUE-bet_on-invalid_choice] PASSED [ 62%]
+tests/unit/test_rules.py::test_slot_bet_lower_limit[2.00-True] PASSED    [ 65%]
+tests/unit/test_rules.py::test_slot_bet_lower_limit[1.99-False] PASSED   [ 68%]
+tests/unit/test_rules.py::test_roulette_colors[0-GREEN] PASSED           [ 72%]
+tests/unit/test_rules.py::test_roulette_colors[1-RED] PASSED             [ 75%]
+tests/unit/test_rules.py::test_roulette_colors[2-BLACK] PASSED           [ 79%]
+tests/unit/test_rules.py::test_roulette_colors[36-RED] PASSED            [ 82%]
+tests/unit/test_rules.py::test_money_rounding[12.349-12.34] PASSED       [ 86%]
+tests/unit/test_rules.py::test_money_rounding[-1.239--1.23] PASSED       [ 89%]
+tests/unit/test_rules.py::test_money_rounding[0-0.00] PASSED             [ 93%]
+tests/unit/test_rules.py::test_decimal_metadata_is_json_serializable PASSED [ 96%]
+tests/integration/test_demo_failure.py::test_demo_failure FAILED         [100%]
+
+================================== FAILURES ===================================
+______________________________ test_demo_failure ______________________________
+
+    def test_demo_failure():
+>       assert 105 == 100
+E       assert 105 == 100
+
+tests\integration\test_demo_failure.py:2: AssertionError
+-------------------------- Captured stderr teardown ---------------------------
+Destroying test database for alias 'default'...
+
+- generated xml file: .\artifacts\pytest.xml -
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.13.7-final-0 _______________
+
+Name                                      Stmts   Miss Branch BrPart   Cover   Missing
+--------------------------------------------------------------------------------------
+app\apps\accounts\views.py                   19      0      6      1  96.00%   13->24
+app\apps\casino_core\services\ledger.py      83      5     28      5  90.99%   30-31, 33-34, 36, 103->109, 130->134
+app\apps\games\forms.py                       7      0      0      0 100.00%
+--------------------------------------------------------------------------------------
+TOTAL                                       109      5     34      6  92.31%
+Coverage HTML written to dir artifacts/coverage-html
+Coverage XML written to file artifacts/coverage.xml
+Required test coverage of 80.0% reached. Total coverage: 92.31%
+=========================== short test summary info ===========================
+FAILED tests/integration/test_demo_failure.py::test_demo_failure - assert 105...
+======================== 1 failed, 28 passed in 1.40s =========================
+[integration] exit code 1
+
+[security] Bandit security gate
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+Working... ---------------------------------------- 100% 0:00:00
+[json]	INFO	JSON output written to file: artifacts\bandit.json
+SECURITY GATE PASSED: no HIGH findings (20 total findings)
+
+JOB             STATUS
+unit            success
+integration     failure
+security        success
+e2e             skipped
+build           skipped
+release         skipped

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="8" time="8.659" timestamp="2026-12-17T00:25:38.109380+03:00" hostname="zkoff"><testcase classname="tests.e2e.test_browser" name="test_guest_redirects_to_login[chromium]" time="2.217" /><testcase classname="tests.e2e.test_browser" name="test_player_signs_in[chromium]" time="0.472" /><testcase classname="tests.e2e.test_browser" name="test_player_finds_roulette_in_lobby[chromium]" time="0.563" /><testcase classname="tests.e2e.test_browser" name="test_player_saves_stake[chromium]" time="0.661" /><testcase classname="tests.e2e.test_browser" name="test_player_deposits_to_test_wallet[chromium]" time="0.557" /><testcase classname="tests.e2e.test_browser" name="test_player_gets_payout[chromium]" time="0.841" /><testcase classname="tests.e2e.test_browser" name="test_player_logs_out_and_loses_access[chromium]" time="0.530" /><testcase classname="tests.e2e.test_browser" name="test_table_balance_updates_after_payout[chromium]" time="2.554"><properties><property name="playwright_screenshot" value="artifacts\playwright\tests-e2e-test-browser-py-test-table-balance-updates-after-payout-chromium\test-failed-1.png" /><property name="playwright_trace" value="artifacts\playwright\tests-e2e-test-browser-py-test-table-balance-updates-after-payout-chromium\trace.zip" /></properties><failure message="test_browser.StaleTableBalance: Locator expected to have text 're.compile('105[.,]00')'&#10;Actual value: 100.00 &#10;Call log:&#10;  - Expect &quot;to_have_text&quot; locator(&quot;#rlBalance&quot;) with timeout 1500ms&#10;  - waiting for locator(&quot;#rlBalance&quot;)&#10;    15 × locator resolved to &lt;span id=&quot;rlBalance&quot;&gt;100.00&lt;/span&gt;&#10;       - unexpected value &quot;100.00&quot;&#10;&#10;Aria snapshot:&#10;- text: &quot;100.00&quot;">page = &lt;Page url='http://localhost:49566/games/roulette/'&gt;
+signed_in = &lt;pages.LobbyPage object at 0x000001FEBEDB3790&gt;
+roulette_table = (&lt;Game: Roulette (roulette)&gt;, &lt;RoomSeat: ROULETTE:1&gt;)
+
+    @pytest.mark.xfail(strict=True, raises=StaleTableBalance, reason="D-01 из ЛР №2: после спина виден баланс до расчёта")
+    def test_table_balance_updates_after_payout(page, signed_in, roulette_table):
+        page.clock.install()
+        signed_in.roulette.click()
+        roulette = RoulettePage(page)
+        roulette.save_bet("5.00", "RED")
+        page.clock.run_for(5000)
+        expect(roulette.win).to_have_text("10.00")
+        try:
+&gt;           expect(roulette.balance).to_have_text(re.compile(r"105[.,]00"), timeout=1500)
+E           AssertionError: Locator expected to have text 're.compile('105[.,]00')'
+E           Actual value: 100.00
+E           Call log:
+E             - Expect "to_have_text" locator("#rlBalance") with timeout 1500ms
+E             - waiting for locator("#rlBalance")
+E               15 × locator resolved to &lt;span id="rlBalance"&gt;100.00&lt;/span&gt;
+E                  - unexpected value "100.00"
+E
+E           Aria snapshot:
+E           - text: "100.00"
+
+tests\e2e\test_browser.py:91: AssertionError
+
+The above exception was the direct cause of the following exception:
+
+page = &lt;Page url='http://localhost:49566/games/roulette/'&gt;
+signed_in = &lt;pages.LobbyPage object at 0x000001FEBEDB3790&gt;
+roulette_table = (&lt;Game: Roulette (roulette)&gt;, &lt;RoomSeat: ROULETTE:1&gt;)
+
+    @pytest.mark.xfail(strict=True, raises=StaleTableBalance, reason="D-01 из ЛР №2: после спина виден баланс до расчёта")
+    def test_table_balance_updates_after_payout(page, signed_in, roulette_table):
+        page.clock.install()
+        signed_in.roulette.click()
+        roulette = RoulettePage(page)
+        roulette.save_bet("5.00", "RED")
+        page.clock.run_for(5000)
+        expect(roulette.win).to_have_text("10.00")
+        try:
+            expect(roulette.balance).to_have_text(re.compile(r"105[.,]00"), timeout=1500)
+        except AssertionError as error:
+            if re.fullmatch(r"100[.,]00", roulette.balance.inner_text()):
+&gt;               raise StaleTableBalance(str(error)) from error
+E               test_browser.StaleTableBalance: Locator expected to have text 're.compile('105[.,]00')'
+E               Actual value: 100.00
+E               Call log:
+E                 - Expect "to_have_text" locator("#rlBalance") with timeout 1500ms
+E                 - waiting for locator("#rlBalance")
+E                   15 × locator resolved to &lt;span id="rlBalance"&gt;100.00&lt;/span&gt;
+E                      - unexpected value "100.00"
+E
+E               Aria snapshot:
+E               - text: "100.00"
+
+tests\e2e\test_browser.py:94: StaleTableBalance</failure></testcase></testsuite></testsuites>

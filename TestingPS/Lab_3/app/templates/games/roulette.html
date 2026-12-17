@@ -1,0 +1,69 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Рулетка{% endblock %}
+
+{% block content %}
+<section class="page roulette" data-roulette-root data-url-spin="{% url 'games:roulette_spin' %}">
+  <header class="page__header">
+    <h1 class="h1">Рулетка</h1>
+  </header>
+
+  {% if error %}
+    <div class="card">{{ error }}</div>
+  {% else %}
+    {% if left %}
+      <div class="card">Вы вышли из комнаты.</div>
+    {% else %}
+      <div class="roulette__row">
+        <div class="card">
+          <div class="card__title">Настройки ставки</div>
+          <div class="muted">Место: {{ seat_no }}</div>
+          <div class="muted" style="margin-top:6px;">Баланс: <span id="rlBalance">{{ player.balance }}</span></div>
+
+          <form method="post" style="margin-top:12px;display:grid;gap:10px;">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn btn--secondary" type="submit" name="action" value="save">Сохранить ставку</button>
+          </form>
+
+          <form method="post" style="margin-top:12px;">
+            {% csrf_token %}
+            <button class="btn btn--ghost" type="submit" name="action" value="leave">Выйти</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card__title">Автоспин</div>
+          <div class="roulette__status">
+            <div class="muted">Статус: <span id="rlStatus">—</span></div>
+            <div class="muted">Следующий спин через: <span id="rlCountdown">5</span>с</div>
+          </div>
+
+          <div class="roulette__result" style="margin-top:14px;">
+            <div class="card__title">Последний результат</div>
+            <div class="kpi">
+              <div class="kpi__item">
+                <div class="kpi__label">Номер</div>
+                <div class="kpi__value" id="rlNumber">—</div>
+              </div>
+              <div class="kpi__item">
+                <div class="kpi__label">Цвет</div>
+                <div class="kpi__value" id="rlColor">—</div>
+              </div>
+              <div class="kpi__item">
+                <div class="kpi__label">Выигрыш</div>
+                <div class="kpi__value" id="rlWin">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="roulette__detail muted" id="rlDetail" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <script src="{% static 'js/roulette.js' %}"></script>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

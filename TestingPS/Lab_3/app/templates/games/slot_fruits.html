@@ -1,0 +1,104 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Слот: Фрукты{% endblock %}
+
+{% block content %}
+<section class="page"
+  data-slot-root
+  data-slot-kind="fruits"
+  data-assets-base="{% static 'resourses/' %}"
+  data-has-result="{% if result %}1{% else %}0{% endif %}"
+>
+  <header class="page__header">
+    <h1 class="h1">Фрукты</h1>
+  </header>
+
+  {% if error %}
+    <div class="card">{{ error }}</div>
+  {% else %}
+    <div class="card">
+      <div class="kpi">
+        <div class="kpi__item">
+          <div class="kpi__label">Баланс</div>
+          <div class="kpi__value">{{ player.balance }}</div>
+        </div>
+        <div class="kpi__item">
+          <div class="kpi__label">Фриспины</div>
+          <div class="kpi__value">{{ player.free_spins_fruits }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card slot">
+      <form method="post" class="slot__bar" data-spin-form>
+        {% csrf_token %}
+        <div class="field">
+          <label class="label" for="bet">Ставка</label>
+          <input class="input" id="bet" name="bet" type="number" min="2" step="1" value="{% if form.bet.value %}{{ form.bet.value }}{% else %}10{% endif %}" required>
+          {% if form.bet.errors %}
+            <div class="muted">{{ form.bet.errors }}</div>
+          {% endif %}
+        </div>
+        <button class="btn" type="submit">КРУТИТЬ</button>
+      </form>
+
+      <div class="slot__grid">
+        <div class="slot__row slot__row--3">
+          {% if result %}
+            {% for s in result.symbols %}
+              <div class="reel">
+                <div class="imgwrap" data-symbol-label="{{ s }}">
+                  <img src="" alt="{{ s }}">
+                  <div class="imgwrap__label">{{ s }}</div>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="reel">
+              <div class="imgwrap" data-symbol-label="Вишня">
+                <img src="" alt="Вишня">
+                <div class="imgwrap__label">Вишня</div>
+              </div>
+            </div>
+            <div class="reel">
+              <div class="imgwrap" data-symbol-label="Лимон">
+                <img src="" alt="Лимон">
+                <div class="imgwrap__label">Лимон</div>
+              </div>
+            </div>
+            <div class="reel">
+              <div class="imgwrap" data-symbol-label="7">
+                <img src="" alt="7">
+                <div class="imgwrap__label">7</div>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if result %}
+        <div class="card slot__result">
+          <div class="card__title">Результат</div>
+          <div class="kpi">
+            <div class="kpi__item">
+              <div class="kpi__label">Выигрыш</div>
+              <div class="kpi__value">{{ result.win_amount }}</div>
+            </div>
+            <div class="kpi__item">
+              <div class="kpi__label">Множитель</div>
+              <div class="kpi__value">{% if result.multiplier %}x{{ result.multiplier }}{% else %}—{% endif %}</div>
+            </div>
+            <div class="kpi__item">
+              <div class="kpi__label">Фриспинов осталось</div>
+              <div class="kpi__value">{{ result.free_spins_left }}</div>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <script src="{% static 'js/slots.js' %}"></script>
+  {% endif %}
+</section>
+{% endblock %}

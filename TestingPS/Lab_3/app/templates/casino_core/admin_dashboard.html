@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Админ{% endblock %}
+
+{% block content %}
+<section class="page">
+  <header class="page__header">
+    <h1 class="h1">Панель администратора</h1>
+  </header>
+
+  <div class="admin">
+    <div class="card">
+      <div class="card__title">Выгрузки</div>
+      <div class="admin__exports">
+        <a class="btn btn--secondary" href="{% url 'casino:admin_export' 'players' 'json' %}">Игроки JSON</a>
+        <a class="btn btn--secondary" href="{% url 'casino:admin_export' 'players' 'pdf' %}">Игроки PDF</a>
+
+        <a class="btn btn--secondary" href="{% url 'casino:admin_export' 'games' 'json' %}">Игры JSON</a>
+        <a class="btn btn--secondary" href="{% url 'casino:admin_export' 'games' 'pdf' %}">Игры PDF</a>
+
+        <a class="btn btn--secondary" href="{% url 'casino:admin_export' 'transactions' 'json' %}">Транзакции JSON</a>
+        <a class="btn btn--secondary" href="{% url 'casino:admin_export' 'transactions' 'pdf' %}">Транзакции PDF</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

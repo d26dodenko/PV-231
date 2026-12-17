@@ -1,0 +1,119 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Лобби{% endblock %}
+
+{% block content %}
+<section class="page">
+  <header class="page__header">
+    <h1 class="h1">Лобби</h1>
+  </header>
+
+  {% if player %}
+    <div class="grid">
+      <div class="card">
+        <div class="card__title">Кошелёк</div>
+
+        <div class="kpi">
+          <div class="kpi__item">
+            <div class="kpi__label">Баланс</div>
+            <div class="kpi__value">{{ player.balance }}</div>
+          </div>
+        </div>
+
+        <div class="wallet-actions">
+          <button class="btn btn--secondary" type="button" data-open-modal="depositModal">Пополнить</button>
+          <button class="btn btn--secondary" type="button" data-open-modal="withdrawModal">Вывести</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__title">Игры</div>
+
+        <div class="games">
+          <a class="game" href="{% url 'games:slot_fruits' %}">
+            <div class="game__name">Фрукты</div>
+          </a>
+          <a class="game" href="{% url 'games:slot_bonus' %}">
+            <div class="game__name">Bonus Storm</div>
+          </a>
+          <a class="game" href="{% url 'games:roulette' %}">
+            <div class="game__name">Рулетка</div>
+          </a>
+          <a class="game" href="{% url 'games:blackjack' %}">
+            <div class="game__name">Блэкджек</div>
+          </a>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="card">
+      <div class="muted">Войдите, чтобы получить доступ к играм.</div>
+    </div>
+  {% endif %}
+</section>
+
+{% if player %}
+<div class="modal" id="depositModal" aria-hidden="true">
+  <div class="modal__overlay" data-close-modal></div>
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="depositTitle">
+    <div class="modal__header">
+      <div class="modal__title" id="depositTitle">Deposit</div>
+      <button class="iconbtn" type="button" aria-label="Close" data-close-modal>×</button>
+    </div>
+
+    <form method="post" action="{% url 'casino:wallet_deposit' %}" class="form">
+      {% csrf_token %}
+
+      <div class="grid2">
+        <div class="field">
+          <label class="label" for="depAmount">Amount</label>
+          <input id="depAmount" class="input" name="amount" type="number" min="1" step="0.01" required>
+        </div>
+
+        <div class="field">
+          <label class="label" for="depPromo">Promo</label>
+          <input id="depPromo" class="input" name="promo" type="text" placeholder="LUDOMAN">
+        </div>
+      </div>
+
+      <div class="radio">
+        <div class="label">Method</div>
+        <label><input type="radio" name="method" value="sber" checked> Sber</label>
+        <label><input type="radio" name="method" value="usdt"> USDT</label>
+        <label><input type="radio" name="method" value="eth"> ETH</label>
+      </div>
+
+      <div class="modal__footer">
+        <button class="btn" type="submit">Deposit</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="withdrawModal" aria-hidden="true">
+  <div class="modal__overlay" data-close-modal></div>
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="withdrawTitle">
+    <div class="modal__header">
+      <div class="modal__title" id="withdrawTitle">Вывод</div>
+      <button class="iconbtn" type="button" aria-label="Закрыть" data-close-modal>×</button>
+    </div>
+
+    <form method="post" action="{% url 'casino:wallet_withdraw' %}" class="form">
+      {% csrf_token %}
+
+      <div class="field">
+        <label class="label" for="wdAmount">Сумма</label>
+        <input id="wdAmount" class="input" name="amount" type="number" min="1" step="0.01" required>
+      </div>
+
+      <div class="modal__footer">
+        <button class="btn" type="submit">Вывести</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="{% static 'js/wallet_modal.js' %}"></script>
+{% endif %}
+{% endblock %}

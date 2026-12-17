@@ -1,0 +1,11 @@
+[run]
+include =
+    */apps/accounts/views.py
+    */apps/games/forms.py
+    */apps/casino_core/services/ledger.py
+branch = True
+
+[report]
+show_missing = True
+precision = 2
+fail_under = 80
