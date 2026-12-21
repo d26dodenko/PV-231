@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Kanban-доска — сервис бронирования переговорных «Слот»</title>
+  <style>
+    body { font-family: Segoe UI, Arial, sans-serif; margin: 24px; background: #eef2f6; color: #102a43; }
+    h1 { margin: 0 0 4px; font-size: 24px; }
+    .sub { color: #52606d; margin-bottom: 18px; }
+    .board { display: grid; grid-template-columns: repeat(6, minmax(190px, 1fr)); gap: 12px; align-items: start; }
+    .col { background: #d9e2ec; border-radius: 10px; padding: 10px; }
+    .col h2 { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 10px; color: #334e68; }
+    .card { background: #fff; border-radius: 8px; padding: 9px 10px; margin-bottom: 9px; font-size: 13px; box-shadow: 0 1px 2px rgba(16,42,67,.14); }
+    .id { font-weight: 700; color: #2563eb; }
+    .role { display: inline-block; margin-top: 6px; font-size: 11px; padding: 2px 7px; border-radius: 10px; background: #e0f2fe; color: #075985; }
+    .prio { float: right; font-size: 11px; color: #b45309; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>«Слот» — бронирование переговорных комнат</h1>
+  <div class="sub">ЛР №2 по спецификации ПО · Быканов Михаил, ПВ-231 · 23 задачи</div>
+  <div class="board">
+    <section class="col">
+      <h2>Backlog</h2>
+      <div class="card"><span class="id">#13</span> <span class="prio">P2</span><br>Напоминания по email за 15 минут<span class="role">Backend</span></div>
+      <div class="card"><span class="id">#16</span> <span class="prio">P3</span><br>Журнал действий пользователей<span class="role">Backend</span></div>
+      <div class="card"><span class="id">#17</span> <span class="prio">P3</span><br>Экспорт списка броней в CSV<span class="role">Backend</span></div>
+      <div class="card"><span class="id">#18</span> <span class="prio">P3</span><br>REST API для мобильного клиента<span class="role">Backend</span></div>
+      <div class="card"><span class="id">#22</span> <span class="prio">P2</span><br>Документация API (OpenAPI)<span class="role">Аналитик</span></div>
+      <div class="card"><span class="id">#23</span> <span class="prio">P2</span><br>Резервное копирование БД<span class="role">DevOps</span></div>
+    </section>
+    <section class="col">
+      <h2>To Do</h2>
+      <div class="card"><span class="id">#12</span> <span class="prio">P1</span><br>Личный кабинет «Мои брони»<span class="role">Frontend</span></div>
+      <div class="card"><span class="id">#14</span> <span class="prio">P1</span><br>Админ-панель управления комнатами<span class="role">Frontend</span></div>
+      <div class="card"><span class="id">#15</span> <span class="prio">P1</span><br>Рабочие часы и выходные дни<span class="role">Backend</span></div>
+      <div class="card"><span class="id">#20</span> <span class="prio">P1</span><br>Интеграционные тесты API<span class="role">QA</span></div>
+      <div class="card"><span class="id">#21</span> <span class="prio">P1</span><br>CI в GitHub Actions<span class="role">DevOps</span></div>
+    </section>
+    <section class="col">
+      <h2>In Progress</h2>
+      <div class="card"><span class="id">#11</span> <span class="prio">P1</span><br>Отмена бронирования с проверкой прав<span class="role">Backend</span></div>
+    </section>
+    <section class="col">
+      <h2>Code Review</h2>
+      <div class="card"><span class="id">#10</span> <span class="prio">P0</span><br>Создание бронирования в транзакции<span class="role">Backend</span></div>
+    </section>
+    <section class="col">
+      <h2>Testing</h2>
+      <div class="card"><span class="id">#09</span> <span class="prio">P0</span><br>Проверка пересечения интервалов<span class="role">QA</span></div>
+      <div class="card"><span class="id">#19</span> <span class="prio">P1</span><br>Модульные тесты бизнес-логики<span class="role">QA</span></div>
+    </section>
+    <section class="col">
+      <h2>Done</h2>
+      <div class="card"><span class="id">#01</span><br>Требования к бронированию<span class="role">Аналитик</span></div>
+      <div class="card"><span class="id">#02</span><br>Схема БД PostgreSQL<span class="role">БД</span></div>
+      <div class="card"><span class="id">#03</span><br>Каркас приложения<span class="role">Backend</span></div>
+      <div class="card"><span class="id">#04</span><br>Регистрация и вход<span class="role">Backend</span></div>
+      <div class="card"><span class="id">#05</span><br>Роли: гость, сотрудник, администратор<span class="role">Backend</span></div>
+      <div class="card"><span class="id">#06</span><br>Каталог переговорных комнат<span class="role">Frontend</span></div>
+      <div class="card"><span class="id">#07</span><br>Фильтр по дате, вместимости, удобствам<span class="role">Frontend</span></div>
+      <div class="card"><span class="id">#08</span><br>Календарь занятости комнаты<span class="role">Frontend</span></div>
+    </section>
+  </div>
+</body>
+</html>

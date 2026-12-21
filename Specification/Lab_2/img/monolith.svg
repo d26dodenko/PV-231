@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="900" height="480" fill="#f8fafc"/>
+  <text x="450" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#102a43">Монолитная архитектура «Слот»</text>
+  <rect x="60" y="70" width="170" height="80" rx="10" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="145" y="105" text-anchor="middle" font-weight="600">Браузер</text>
+  <text x="145" y="127" text-anchor="middle" font-size="12">SPA / HTML-клиент</text>
+
+  <rect x="300" y="60" width="540" height="330" rx="14" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+  <text x="570" y="85" text-anchor="middle" font-weight="700" fill="#0f172a">Единое приложение SlotApp (Django/Flask)</text>
+
+  <rect x="330" y="110" width="150" height="62" rx="8" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="405" y="136" text-anchor="middle">Веб-контроллеры</text>
+  <text x="405" y="155" text-anchor="middle" font-size="11">маршруты, сессии</text>
+
+  <rect x="510" y="110" width="300" height="62" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="660" y="136" text-anchor="middle">Сервисы предметной области</text>
+  <text x="660" y="155" text-anchor="middle" font-size="11">бронирование, комнаты, пользователи, уведомления</text>
+
+  <rect x="510" y="200" width="300" height="62" rx="8" fill="#fef3c7" stroke="#d97706"/>
+  <text x="660" y="226" text-anchor="middle">Репозитории / ORM</text>
+  <text x="660" y="245" text-anchor="middle" font-size="11">доступ к данным и транзакции</text>
+
+  <rect x="330" y="200" width="150" height="62" rx="8" fill="#f3e8ff" stroke="#7c3aed"/>
+  <text x="405" y="226" text-anchor="middle">Scheduler</text>
+  <text x="405" y="245" text-anchor="middle" font-size="11">напоминания</text>
+
+  <rect x="510" y="300" width="300" height="62" rx="8" fill="#f1f5f9" stroke="#475569"/>
+  <text x="660" y="326" text-anchor="middle">PostgreSQL</text>
+  <text x="660" y="345" text-anchor="middle" font-size="11">единая БД: users, rooms, bookings</text>
+
+  <rect x="330" y="300" width="150" height="62" rx="8" fill="#f1f5f9" stroke="#475569"/>
+  <text x="405" y="326" text-anchor="middle">SMTP / Push</text>
+  <text x="405" y="345" text-anchor="middle" font-size="11">исходящие письма</text>
+
+  <line x1="230" y1="110" x2="330" y2="141" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="405" y1="172" x2="510" y2="141" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="660" y1="172" x2="660" y2="200" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="660" y1="262" x2="660" y2="300" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="405" y1="172" x2="405" y2="200" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="405" y1="262" x2="405" y2="300" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <text x="450" y="430" text-anchor="middle" fill="#475569" font-size="12">Один процесс развёртывания, одна БД, синхронные вызовы внутри приложения</text>
+</svg>

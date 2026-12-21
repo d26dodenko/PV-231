@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="900" height="520" fill="#f8fafc"/>
+  <text x="450" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#102a43">Многослойная архитектура «Слот»</text>
+
+  <rect x="80" y="70" width="740" height="90" rx="10" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="450" y="98" text-anchor="middle" font-weight="700">Слой представления (Presentation)</text>
+  <text x="450" y="120" text-anchor="middle">HTML-шаблоны, SPA-клиент, REST-контроллеры, валидация форм</text>
+  <text x="450" y="140" text-anchor="middle" font-size="12" fill="#1e3a8a">принимает запросы пользователя и отображает результат</text>
+
+  <rect x="80" y="190" width="740" height="110" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="450" y="218" text-anchor="middle" font-weight="700">Слой бизнес-логики (Application / Domain)</text>
+  <text x="450" y="242" text-anchor="middle">BookingService · RoomService · UserService · NotificationService</text>
+  <text x="450" y="264" text-anchor="middle" font-size="12">проверка пересечения интервалов, права доступа, расчёт длительности, правила отмены</text>
+  <text x="450" y="284" text-anchor="middle" font-size="12" fill="#166534">не зависит от способа хранения и конкретного UI</text>
+
+  <rect x="80" y="330" width="740" height="95" rx="10" fill="#fef3c7" stroke="#d97706"/>
+  <text x="450" y="358" text-anchor="middle" font-weight="700">Слой доступа к данным (Data Access)</text>
+  <text x="450" y="382" text-anchor="middle">RoomRepository · BookingRepository · UserRepository · Unit of Work</text>
+  <text x="450" y="404" text-anchor="middle" font-size="12" fill="#92400e">SQL-запросы, ORM-маппинг, транзакции, миграции</text>
+
+  <rect x="230" y="455" width="440" height="45" rx="10" fill="#f1f5f9" stroke="#475569"/>
+  <text x="450" y="483" text-anchor="middle" font-weight="600">PostgreSQL</text>
+
+  <rect x="840" y="70" width="48" height="430" rx="8" fill="#f3e8ff" stroke="#7c3aed"/>
+  <text x="864" y="290" text-anchor="middle" transform="rotate(90 864 290)" font-size="12" fill="#5b21b6">Сквозные аспекты: логирование, аутентификация, обработка ошибок</text>
+
+  <line x1="450" y1="160" x2="450" y2="190" stroke="#334155" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="450" y1="300" x2="450" y2="330" stroke="#334155" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="450" y1="425" x2="450" y2="455" stroke="#334155" stroke-width="2" marker-end="url(#ar)"/>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+  </defs>
+</svg>
