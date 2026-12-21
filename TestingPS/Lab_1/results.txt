@@ -1,0 +1,62 @@
+﻿=== pytest -v ===
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-8.3.5, pluggy-1.6.0 -- C:\Users\bykan\AppData\Local\Programs\Python\Python313\python.exe
+cachedir: .pytest_cache
+PyQt6 6.10.2 -- Qt runtime 6.10.1 -- Qt compiled 6.10.0
+rootdir: C:\Users\bykan\Desktop\dodenko_lab\PV-231-Bykanov_Mikhail\TestingPS\Lab_1\code
+plugins: dash-3.0.4, qt-4.4.0
+collecting ... collected 40 items
+
+test_flower_delivery.py::test_short_distance_paid_delivery PASSED        [  2%]
+test_flower_delivery.py::test_distance_boundary_3_km PASSED              [  5%]
+test_flower_delivery.py::test_distance_boundary_just_above_3_km PASSED   [  7%]
+test_flower_delivery.py::test_middle_distance PASSED                     [ 10%]
+test_flower_delivery.py::test_long_distance PASSED                       [ 12%]
+test_flower_delivery.py::test_long_distance_fractional_rounding PASSED   [ 15%]
+test_flower_delivery.py::test_free_delivery_from_3500_boundary PASSED    [ 17%]
+test_flower_delivery.py::test_paid_delivery_just_below_3500 PASSED       [ 20%]
+test_flower_delivery.py::test_premium_discount_paid_delivery PASSED      [ 22%]
+test_flower_delivery.py::test_premium_discount_long_distance PASSED      [ 25%]
+test_flower_delivery.py::test_premium_and_free_delivery PASSED           [ 27%]
+test_flower_delivery.py::test_urgent_delivery_adds_150 PASSED            [ 30%]
+test_flower_delivery.py::test_premium_urgent_delivery_surcharge_not_discounted PASSED [ 32%]
+test_flower_delivery.py::test_urgent_delivery_remains_paid_when_base_is_free PASSED [ 35%]
+test_flower_delivery.py::test_premium_urgent_when_base_is_free PASSED    [ 37%]
+test_flower_delivery.py::test_zero_amount_and_zero_distance PASSED       [ 40%]
+test_flower_delivery.py::test_rounding_half_up_for_premium PASSED        [ 42%]
+test_flower_delivery.py::test_negative_amount_raises[-0.01] PASSED       [ 45%]
+test_flower_delivery.py::test_negative_amount_raises[-1000] PASSED       [ 47%]
+test_flower_delivery.py::test_negative_distance_raises[-0.01] PASSED     [ 50%]
+test_flower_delivery.py::test_negative_distance_raises[-10] PASSED       [ 52%]
+test_flower_delivery.py::test_non_finite_amount_raises[nan] PASSED       [ 55%]
+test_flower_delivery.py::test_non_finite_amount_raises[inf] PASSED       [ 57%]
+test_flower_delivery.py::test_non_finite_amount_raises[-inf] PASSED      [ 60%]
+test_flower_delivery.py::test_non_finite_distance_raises[nan] PASSED     [ 62%]
+test_flower_delivery.py::test_non_finite_distance_raises[inf] PASSED     [ 65%]
+test_flower_delivery.py::test_invalid_amount_type_raises[1000] PASSED    [ 67%]
+test_flower_delivery.py::test_invalid_amount_type_raises[None] PASSED    [ 70%]
+test_flower_delivery.py::test_invalid_amount_type_raises[True] PASSED    [ 72%]
+test_flower_delivery.py::test_invalid_distance_type_raises[5] PASSED     [ 75%]
+test_flower_delivery.py::test_invalid_distance_type_raises[None] PASSED  [ 77%]
+test_flower_delivery.py::test_invalid_distance_type_raises[False] PASSED [ 80%]
+test_flower_delivery.py::test_invalid_premium_type_raises[1] PASSED      [ 82%]
+test_flower_delivery.py::test_invalid_premium_type_raises[0] PASSED      [ 85%]
+test_flower_delivery.py::test_invalid_premium_type_raises[yes] PASSED    [ 87%]
+test_flower_delivery.py::test_invalid_premium_type_raises[None] PASSED   [ 90%]
+test_flower_delivery.py::test_invalid_urgent_type_raises[1] PASSED       [ 92%]
+test_flower_delivery.py::test_invalid_urgent_type_raises[0] PASSED       [ 95%]
+test_flower_delivery.py::test_invalid_urgent_type_raises[yes] PASSED     [ 97%]
+test_flower_delivery.py::test_invalid_urgent_type_raises[None] PASSED    [100%]
+
+============================= 40 passed in 0.06s ==============================
+
+=== coverage ===
+........................................                                 [100%]
+40 passed in 0.07s
+
+Name                 Stmts   Miss Branch BrPart  Cover   Missing
+----------------------------------------------------------------
+flower_delivery.py      31      0     22      0   100%
+----------------------------------------------------------------
+TOTAL                   31      0     22      0   100%
+
