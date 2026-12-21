@@ -1,0 +1,30 @@
+name: Security checks (shift-left)
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  security:
+    name: SAST + SCA + security-тесты
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Установить зависимости
+        run: pip install -r requirements-dev.txt
+
+      - name: SAST (Bandit) — medium/high находки валят пайплайн
+        run: bandit -r shop -ll
+
+      - name: SCA (pip-audit) — уязвимые зависимости блокируют сборку
+        run: pip-audit -r requirements.txt
+
+      - name: Security-тесты (доступ к чужим заказам, хеширование паролей)
+        run: pytest tests/integration/test_app.py -k "access_control or password" -v
