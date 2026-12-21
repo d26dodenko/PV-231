@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Канбан — ЛР1 «Качество ПО»</title>
+  <style>
+    body { font-family: Segoe UI, Arial, sans-serif; margin: 24px; background: #f4f6f8; color: #1f2933; }
+    h1 { margin: 0 0 4px; font-size: 24px; }
+    p.meta { margin: 0 0 20px; color: #52606d; }
+    .board { display: grid; grid-template-columns: repeat(5, minmax(170px, 1fr)); gap: 12px; }
+    .col { background: #e4e7eb; border-radius: 10px; padding: 10px; }
+    .col h2 { font-size: 14px; text-transform: uppercase; margin: 0 0 10px; color: #3e4c59; }
+    .card { background: #fff; border-radius: 8px; padding: 10px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.12); font-size: 13px; }
+    .card b { display: block; margin-bottom: 4px; }
+    .tag { display: inline-block; font-size: 11px; padding: 2px 6px; border-radius: 10px; background: #d9e2ec; margin-top: 6px; }
+    .done .card { border-left: 4px solid #2f9e44; }
+  </style>
+</head>
+<body>
+  <h1>Облако+ — калькулятор подписки</h1>
+  <p class="meta">Лабораторная работа №1. Доска задач студента Быканова Михаила, ПВ-231</p>
+  <div class="board">
+    <section class="col">
+      <h2>Backlog</h2>
+      <article class="card"><b>#7 Добавить экспорт расчёта в CSV</b>Низкий приоритет, в текущую версию не входит.<span class="tag">идея</span></article>
+    </section>
+    <section class="col">
+      <h2>To Do</h2>
+      <article class="card"><b>#5 Составить итоговую таблицу метрик</b>LOC, сложность, дефекты, покрытие, время реакции.<span class="tag">документация</span></article>
+    </section>
+    <section class="col">
+      <h2>In Progress</h2>
+      <article class="card"><b>#6 Подготовить отчёт</b>Описание бизнес-правил, тестов и выводов.<span class="tag">документация</span></article>
+    </section>
+    <section class="col">
+      <h2>Testing</h2>
+      <article class="card"><b>#4 BUG-001: скидка annual не учитывала доплаты</b>Проверить регрессионным тестом после исправления.<span class="tag">bug</span></article>
+    </section>
+    <section class="col done">
+      <h2>Done</h2>
+      <article class="card"><b>#1 Реализовать расчёт подписки</b>Тарифы, доплаты за пользователей и ГБ, округление Decimal.<span class="tag">готово</span></article>
+      <article class="card"><b>#2 Добавить валидацию входных данных</b>Тариф, пользователи, хранилище, период оплаты, промокод.<span class="tag">готово</span></article>
+      <article class="card"><b>#3 Написать unit-тесты и измерить покрытие</b>39 тестов pytest, покрытие строк и ветвей 100%.<span class="tag">готово</span></article>
+    </section>
+  </div>
+</body>
+</html>

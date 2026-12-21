@@ -1,0 +1,85 @@
+﻿=== pytest ===
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-8.3.5, pluggy-1.6.0 -- C:\Users\bykan\AppData\Local\Programs\Python\Python313\python.exe
+cachedir: .pytest_cache
+PyQt6 6.10.2 -- Qt runtime 6.10.1 -- Qt compiled 6.10.0
+rootdir: C:\Users\bykan\Desktop\dodenko_lab\PV-231-Bykanov_Mikhail\Specification\Lab_1\code
+plugins: dash-3.0.4, qt-4.4.0
+collecting ... collected 39 items
+
+test_storage_pricing.py::test_base_plans_without_extras[basic-299.00] PASSED [  2%]
+test_storage_pricing.py::test_base_plans_without_extras[team-799.00] PASSED [  5%]
+test_storage_pricing.py::test_base_plans_without_extras[business-1990.00] PASSED [  7%]
+test_storage_pricing.py::test_extra_users_and_storage[basic-4-100-419.00] PASSED [ 10%]
+test_storage_pricing.py::test_extra_users_and_storage[basic-3-101-302.00] PASSED [ 12%]
+test_storage_pricing.py::test_extra_users_and_storage[team-12-550-1189.00] PASSED [ 15%]
+test_storage_pricing.py::test_included_limits_are_not_charged PASSED     [ 17%]
+test_storage_pricing.py::test_boundary_users_above_limit PASSED          [ 20%]
+test_storage_pricing.py::test_boundary_storage_above_limit PASSED        [ 23%]
+test_storage_pricing.py::test_annual_discount_applies_to_extras PASSED   [ 25%]
+test_storage_pricing.py::test_annual_discount_with_extra_user PASSED     [ 28%]
+test_storage_pricing.py::test_rounding_half_up PASSED                    [ 30%]
+test_storage_pricing.py::test_promo_code_start_applies_to_monthly_total PASSED [ 33%]
+test_storage_pricing.py::test_annual_then_promo_discounts_are_sequential PASSED [ 35%]
+test_storage_pricing.py::test_empty_promo_code_is_ignored PASSED         [ 38%]
+test_storage_pricing.py::test_none_promo_code_is_ignored PASSED          [ 41%]
+test_storage_pricing.py::test_unknown_plan_raises[free] PASSED           [ 43%]
+test_storage_pricing.py::test_unknown_plan_raises[] PASSED               [ 46%]
+test_storage_pricing.py::test_unknown_plan_raises[BASIC] PASSED          [ 48%]
+test_storage_pricing.py::test_unknown_plan_raises[None] PASSED           [ 51%]
+test_storage_pricing.py::test_invalid_users_raises[0] PASSED             [ 53%]
+test_storage_pricing.py::test_invalid_users_raises[-1] PASSED            [ 56%]
+test_storage_pricing.py::test_invalid_users_raises[1.5] PASSED           [ 58%]
+test_storage_pricing.py::test_invalid_users_raises[2] PASSED             [ 61%]
+test_storage_pricing.py::test_invalid_users_raises[True] PASSED          [ 64%]
+test_storage_pricing.py::test_invalid_users_raises[None] PASSED          [ 66%]
+test_storage_pricing.py::test_invalid_storage_raises[0] PASSED           [ 69%]
+test_storage_pricing.py::test_invalid_storage_raises[-5] PASSED          [ 71%]
+test_storage_pricing.py::test_invalid_storage_raises[2.5] PASSED         [ 74%]
+test_storage_pricing.py::test_invalid_storage_raises[10] PASSED          [ 76%]
+test_storage_pricing.py::test_invalid_storage_raises[True] PASSED        [ 79%]
+test_storage_pricing.py::test_invalid_storage_raises[None] PASSED        [ 82%]
+test_storage_pricing.py::test_invalid_billing_raises[weekly] PASSED      [ 84%]
+test_storage_pricing.py::test_invalid_billing_raises[] PASSED            [ 87%]
+test_storage_pricing.py::test_invalid_billing_raises[ANNUAL] PASSED      [ 89%]
+test_storage_pricing.py::test_invalid_billing_raises[None] PASSED        [ 92%]
+test_storage_pricing.py::test_unknown_promo_code_raises PASSED           [ 94%]
+test_storage_pricing.py::test_main_prints_price PASSED                   [ 97%]
+test_storage_pricing.py::test_main_prints_error_for_bad_number PASSED    [100%]
+
+============================= 39 passed in 0.06s ==============================
+
+=== coverage ===
+.......................................                                  [100%]
+39 passed in 0.07s
+
+Name                 Stmts   Miss Branch BrPart  Cover   Missing
+----------------------------------------------------------------
+storage_pricing.py      45      0     12      0   100%
+----------------------------------------------------------------
+TOTAL                   45      0     12      0   100%
+
+=== radon raw ===
+storage_pricing.py
+    LOC: 91
+    LLOC: 54
+    SLOC: 57
+    Comments: 1
+    Single comments: 3
+    Multi: 13
+    Blank: 18
+    - Comment Stats
+        (C % L): 1%
+        (C % S): 2%
+        (C + M % L): 15%
+
+=== radon cc ===
+storage_pricing.py
+    F 31:0 calculate_subscription - B (8)
+    F 19:0 _validate_positive_int - A (4)
+    F 74:0 main - A (3)
+    F 26:0 _round_money - A (1)
+
+4 blocks (classes, functions, methods) analyzed.
+Average complexity: A (4.0)
+
