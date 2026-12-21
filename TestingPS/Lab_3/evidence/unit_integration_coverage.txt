@@ -1,0 +1,93 @@
+﻿=== Unit + integration tests ===
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-8.3.5, pluggy-1.6.0 -- C:\Users\bykan\AppData\Local\Programs\Python\Python313\python.exe
+cachedir: .pytest_cache
+PyQt6 6.10.2 -- Qt runtime 6.10.1 -- Qt compiled 6.10.0
+rootdir: C:\Users\bykan\Desktop\dodenko_lab\PV-231-Bykanov_Mikhail\TestingPS\Lab_3
+configfile: pytest.ini
+plugins: dash-3.0.4, qt-4.4.0
+collecting ... collected 59 items
+
+tests/unit/test_services.py::test_format_price[0-0 \u20bd] PASSED        [  1%]
+tests/unit/test_services.py::test_format_price[59000-590 \u20bd] PASSED  [  3%]
+tests/unit/test_services.py::test_format_price[123456700-1\xa0234\xa0567 \u20bd] PASSED [  5%]
+tests/unit/test_services.py::test_format_price_invalid[-1] PASSED        [  6%]
+tests/unit/test_services.py::test_format_price_invalid[True] PASSED      [  8%]
+tests/unit/test_services.py::test_format_price_invalid[100] PASSED       [ 10%]
+tests/unit/test_services.py::test_format_price_invalid[10.5] PASSED      [ 11%]
+tests/unit/test_services.py::test_format_price_invalid[None] PASSED      [ 13%]
+tests/unit/test_services.py::test_validate_quantity_valid[1] PASSED      [ 15%]
+tests/unit/test_services.py::test_validate_quantity_valid[5] PASSED      [ 16%]
+tests/unit/test_services.py::test_validate_quantity_valid[10] PASSED     [ 18%]
+tests/unit/test_services.py::test_validate_quantity_invalid[0] PASSED    [ 20%]
+tests/unit/test_services.py::test_validate_quantity_invalid[-1] PASSED   [ 22%]
+tests/unit/test_services.py::test_validate_quantity_invalid[11] PASSED   [ 23%]
+tests/unit/test_services.py::test_validate_quantity_invalid[True] PASSED [ 25%]
+tests/unit/test_services.py::test_validate_quantity_invalid[2] PASSED    [ 27%]
+tests/unit/test_services.py::test_validate_quantity_invalid[1.5] PASSED  [ 28%]
+tests/unit/test_services.py::test_validate_quantity_invalid[None] PASSED [ 30%]
+tests/unit/test_services.py::test_cart_total_empty PASSED                [ 32%]
+tests/unit/test_services.py::test_cart_total_multiple_items PASSED       [ 33%]
+tests/unit/test_services.py::test_cart_total_unknown_product PASSED      [ 35%]
+tests/unit/test_services.py::test_cart_total_invalid_quantity PASSED     [ 37%]
+tests/unit/test_services.py::test_discount_without_code PASSED           [ 38%]
+tests/unit/test_services.py::test_discount_book10 PASSED                 [ 40%]
+tests/unit/test_services.py::test_discount_is_case_insensitive_and_stripped PASSED [ 42%]
+tests/unit/test_services.py::test_discount_read15 PASSED                 [ 44%]
+tests/unit/test_services.py::test_discount_unknown_code PASSED           [ 45%]
+tests/unit/test_services.py::test_discount_invalid_total[-1] PASSED      [ 47%]
+tests/unit/test_services.py::test_discount_invalid_total[True] PASSED    [ 49%]
+tests/unit/test_services.py::test_discount_invalid_total[10.5] PASSED    [ 50%]
+tests/unit/test_services.py::test_discount_invalid_total[100] PASSED     [ 52%]
+tests/unit/test_services.py::test_payable_total_with_promo PASSED        [ 54%]
+tests/unit/test_services.py::test_payable_total_without_promo PASSED     [ 55%]
+tests/unit/test_services.py::test_search_empty_query_returns_all[None] PASSED [ 57%]
+tests/unit/test_services.py::test_search_empty_query_returns_all[] PASSED [ 59%]
+tests/unit/test_services.py::test_search_empty_query_returns_all[   ] PASSED [ 61%]
+tests/unit/test_services.py::test_search_by_title_case_insensitive PASSED [ 62%]
+tests/unit/test_services.py::test_search_by_author PASSED                [ 64%]
+tests/unit/test_services.py::test_search_no_match PASSED                 [ 66%]
+tests/integration/test_app.py::test_catalog_loads_products PASSED        [ 67%]
+tests/integration/test_app.py::test_search_filters_catalog PASSED        [ 69%]
+tests/integration/test_app.py::test_search_without_results PASSED        [ 71%]
+tests/integration/test_app.py::test_health PASSED                        [ 72%]
+tests/integration/test_app.py::test_register_validation_errors PASSED    [ 74%]
+tests/integration/test_app.py::test_register_success_and_duplicate PASSED [ 76%]
+tests/integration/test_app.py::test_login_wrong_password PASSED          [ 77%]
+tests/integration/test_app.py::test_login_and_logout PASSED              [ 79%]
+tests/integration/test_app.py::test_cart_empty PASSED                    [ 81%]
+tests/integration/test_app.py::test_add_to_cart_unknown_product_404 PASSED [ 83%]
+tests/integration/test_app.py::test_cart_add_update_remove PASSED        [ 84%]
+tests/integration/test_app.py::test_cart_update_invalid_quantity PASSED  [ 86%]
+tests/integration/test_app.py::test_cart_update_unknown_item_404 PASSED  [ 88%]
+tests/integration/test_app.py::test_cart_add_limits_quantity_to_10 PASSED [ 89%]
+tests/integration/test_app.py::test_promo_requires_non_empty_cart PASSED [ 91%]
+tests/integration/test_app.py::test_promo_invalid_valid_and_reset PASSED [ 93%]
+tests/integration/test_app.py::test_checkout_requires_login PASSED       [ 94%]
+tests/integration/test_app.py::test_checkout_empty_cart_after_login PASSED [ 96%]
+tests/integration/test_app.py::test_checkout_get_and_post_creates_order PASSED [ 98%]
+tests/integration/test_app.py::test_order_detail_access_control PASSED   [100%]
+
+============================= 59 passed in 2.69s ==============================
+
+=== Coverage report ===
+Name               Stmts   Miss Branch BrPart  Cover   Missing
+--------------------------------------------------------------
+shop\__init__.py       2      0      0      0   100%
+shop\app.py          195      4     52      4    97%   74-77, 90->93, 94->99, 96->99, 194->219
+shop\db.py            21      0      6      1    96%   66->71
+shop\services.py      36      0     16      0   100%
+--------------------------------------------------------------
+TOTAL                254      4     74      5    97%
+
+=== Gate coverage >= 80% ===
+Name               Stmts   Miss Branch BrPart  Cover   Missing
+--------------------------------------------------------------
+shop\__init__.py       2      0      0      0   100%
+shop\app.py          195      4     52      4    97%   74-77, 90->93, 94->99, 96->99, 194->219
+shop\db.py            21      0      6      1    96%   66->71
+shop\services.py      36      0     16      0   100%
+--------------------------------------------------------------
+TOTAL                254      4     74      5    97%
+
+exit code: 0 (0 = gate пройден)

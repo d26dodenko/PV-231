@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — Буква{% endblock %}
+{% block content %}
+  <h1>Регистрация</h1>
+  <form method="post" action="{{ url_for('register') }}" style="display:grid; gap:10px; max-width:420px;">
+    <label>Имя <input type="text" name="name" required></label>
+    <label>Email <input type="email" name="email" required></label>
+    <label>Пароль <input type="password" name="password" minlength="6" required></label>
+    <button type="submit" data-testid="register-submit">Зарегистрироваться</button>
+  </form>
+{% endblock %}

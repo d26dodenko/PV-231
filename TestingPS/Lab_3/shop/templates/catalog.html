@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Каталог — Буква{% endblock %}
+{% block content %}
+  <h1>Каталог книг</h1>
+  <form method="get" action="{{ url_for('catalog') }}" style="display:flex; gap:8px; margin-bottom:18px;">
+    <input type="search" name="q" value="{{ query }}" placeholder="Название или автор" aria-label="Поиск книг">
+    <button type="submit" data-testid="search-button">Найти</button>
+    {% if query %}<a href="{{ url_for('catalog') }}" style="align-self:center">Сбросить</a>{% endif %}
+  </form>
+  {% if products %}
+    <div class="grid" data-testid="product-grid">
+      {% for product in products %}
+        <article class="card product-card" data-testid="product-card">
+          <h3>{{ product.title }}</h3>
+          <div>{{ product.author }}</div>
+          <div class="price">{{ product.price_formatted }}</div>
+          <p>{{ product.description }}</p>
+          <form method="post" action="{{ url_for('cart_add', product_id=product.id) }}">
+            <button type="submit" data-testid="add-to-cart">В корзину</button>
+          </form>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p data-testid="empty-search">Книги по запросу «{{ query }}» не найдены.</p>
+  {% endif %}
+{% endblock %}

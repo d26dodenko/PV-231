@@ -1,0 +1,21 @@
+﻿=== E2E Playwright ===
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-8.3.5, pluggy-1.6.0 -- C:\Users\bykan\AppData\Local\Programs\Python\Python313\python.exe
+cachedir: .pytest_cache
+PyQt6 6.10.2 -- Qt runtime 6.10.1 -- Qt compiled 6.10.0
+rootdir: C:\Users\bykan\Desktop\dodenko_lab\PV-231-Bykanov_Mikhail\TestingPS\Lab_3
+configfile: pytest.ini
+plugins: dash-3.0.4, qt-4.4.0
+collecting ... collected 8 items
+
+tests/e2e/test_shop.py::test_user_registration PASSED                    [ 12%]
+tests/e2e/test_shop.py::test_user_login_and_logout PASSED                [ 25%]
+tests/e2e/test_shop.py::test_login_with_wrong_password PASSED            [ 37%]
+tests/e2e/test_shop.py::test_catalog_search PASSED                       [ 50%]
+tests/e2e/test_shop.py::test_add_to_cart_and_update_quantity PASSED      [ 62%]
+tests/e2e/test_shop.py::test_promo_code_discount PASSED                  [ 75%]
+tests/e2e/test_shop.py::test_guest_checkout_redirects_to_login PASSED    [ 87%]
+tests/e2e/test_shop.py::test_full_checkout_and_logout PASSED             [100%]
+
+============================== 8 passed in 4.34s ==============================
+

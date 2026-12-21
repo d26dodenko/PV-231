@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Оформление заказа — Буква{% endblock %}
+{% block content %}
+  <h1>Оформление заказа</h1>
+  <table>
+    <thead><tr><th>Книга</th><th>Количество</th><th>Сумма</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+      <tr><td>{{ item.product.title }}</td><td>{{ item.qty }}</td><td>{{ item.sum_formatted }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p>Сумма товаров: {{ total_formatted }}</p>
+  <p>Скидка: {{ discount_formatted }}</p>
+  <p class="total-line">К оплате: {{ payable_formatted }}</p>
+  <form method="post" action="{{ url_for('checkout') }}">
+    <button type="submit" data-testid="confirm-order">Подтвердить заказ</button>
+  </form>
+{% endblock %}

@@ -1,0 +1,40 @@
+﻿=== bandit -r shop -ll ===
+python : [main]	INFO	profile include tests: None
+строка:24 знак:10
++ $sec += (python -m bandit -r shop -ll 2>&1 | Out-String)
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([main]	INFO	profile include tests: None:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.13.3
+Run started:2026-12-21 22:09:50.688758+00:00
+
+Test results:
+	No issues identified.
+
+Code scanned:
+	Total lines of code: 388
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 0
+Files skipped (0):
+
+bandit exit: 0
+=== ruff check shop tests ===
+All checks passed!
+
+ruff exit: 0

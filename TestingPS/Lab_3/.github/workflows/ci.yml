@@ -1,0 +1,158 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Проверка стиля и ошибок
+        run: ruff check shop tests
+
+  unit:
+    name: Unit-тесты + coverage gate (>=80%)
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Модульные тесты с покрытием
+        run: |
+          coverage run --branch --source=shop -m pytest tests/unit tests/integration -q
+          coverage report --show-missing
+      - name: Quality gate: покрытие не ниже 80%
+        run: coverage report --fail-under=80
+      - name: Сформировать отчёты покрытия
+        if: always()
+        run: |
+          coverage xml -o coverage.xml || true
+          coverage html -d coverage_html || true
+      - name: Загрузить артефакт покрытия
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: |
+            coverage.xml
+            coverage_html/
+          retention-days: 14
+
+  integration:
+    name: Интеграционные тесты
+    needs: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: HTTP-тесты маршрутов и БД
+        run: pytest tests/integration -v
+
+  security:
+    name: Security gate (bandit + pip-audit)
+    needs: [lint]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Статический анализ bandit (medium/high)
+        run: |
+          bandit -r shop -ll -f json -o bandit.json
+          bandit -r shop -ll
+      - name: Аудит зависимостей pip-audit (аналог safety)
+        run: pip-audit -r requirements.txt
+      - name: Загрузить отчёт bandit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports
+          path: bandit.json
+          retention-days: 14
+
+  e2e:
+    name: E2E Playwright
+    needs: [unit, integration, security]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Установить Chromium для Playwright
+        run: python -m playwright install --with-deps chromium
+      - name: Запустить E2E-сценарии
+        run: pytest tests/e2e -v --junitxml=e2e-results.xml
+      - name: Загрузить отчёт E2E
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: e2e-results.xml
+          retention-days: 14
+
+  build:
+    name: Сборка артефакта
+    needs: [unit, integration, security, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Проверка компиляции
+        run: python -m compileall -q shop
+      - name: Упаковать приложение
+        shell: bash
+        run: |
+          mkdir -p dist
+          python -c "import shutil; shutil.make_archive('dist/bookva-shop', 'zip', 'shop')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bookva-shop-build
+          path: dist/bookva-shop.zip
+          retention-days: 14
+
+  release:
+    name: Release (только main)
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bookva-shop-build
+          path: dist
+      - name: Публикация релизного артефакта
+        uses: actions/upload-artifact@v4
+        with:
+          name: bookva-shop-release
+          path: dist/bookva-shop.zip
+          retention-days: 30

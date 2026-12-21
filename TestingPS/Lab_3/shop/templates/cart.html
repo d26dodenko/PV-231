@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Корзина — Буква{% endblock %}
+{% block content %}
+  <h1>Корзина</h1>
+  {% if items %}
+    <table>
+      <thead><tr><th>Книга</th><th>Цена</th><th>Количество</th><th>Сумма</th><th></th></tr></thead>
+      <tbody>
+      {% for item in items %}
+        <tr class="cart-item" data-testid="cart-item">
+          <td>{{ item.product.title }}</td>
+          <td>{{ item.price_formatted }}</td>
+          <td>
+            <form method="post" action="{{ url_for('cart_update', product_id=item.product.id) }}" style="display:flex; gap:6px;">
+              <input type="number" name="qty" value="{{ item.qty }}" min="1" max="10" aria-label="Количество {{ item.product.title }}" style="width:70px">
+              <button type="submit" class="secondary">Обновить</button>
+            </form>
+          </td>
+          <td>{{ item.sum_formatted }}</td>
+          <td>
+            <form method="post" action="{{ url_for('cart_remove', product_id=item.product.id) }}">
+              <button type="submit" class="secondary">Удалить</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="total-line">Итого: <span data-testid="cart-total">{{ total_formatted }}</span></div>
+    {% if discount > 0 %}
+      <div>Скидка по промокоду {{ promo }}: <span data-testid="discount">{{ discount_formatted }}</span></div>
+    {% endif %}
+    <div class="total-line">К оплате: <span data-testid="payable-total">{{ payable_formatted }}</span></div>
+    <form method="post" action="{{ url_for('cart_promo') }}" style="display:flex; gap:8px; margin:14px 0;">
+      <input type="text" name="code" value="{{ promo or '' }}" placeholder="Промокод (BOOK10)" aria-label="Промокод">
+      <button type="submit" class="secondary">Применить</button>
+    </form>
+    <form method="get" action="{{ url_for('checkout') }}">
+      <button type="submit" data-testid="checkout-button">Оформить заказ</button>
+    </form>
+  {% else %}
+    <p data-testid="empty-cart">Корзина пуста.</p>
+  {% endif %}
+{% endblock %}

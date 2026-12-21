@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Заказ №{{ order.id }} — Буква{% endblock %}
+{% block content %}
+  <h1 data-testid="order-title">Заказ №{{ order.id }} оформлен</h1>
+  <table>
+    <thead><tr><th>Книга</th><th>Количество</th><th>Цена</th><th>Сумма</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+      <tr><td>{{ item.title }}</td><td>{{ item.qty }}</td><td>{{ format_price(item.price) }}</td><td>{{ item.sum_formatted }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="total-line">К оплате: <span data-testid="order-total">{{ total_formatted }}</span></p>
+  {% if order.promo_code %}<p>Промокод: {{ order.promo_code }}</p>{% endif %}
+  <p><a href="{{ url_for('catalog') }}">Вернуться в каталог</a></p>
+{% endblock %}
