@@ -1,0 +1,275 @@
+{
+  "info": {
+    "name": "LabAPI_Vasiliev",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://restful-booker.herokuapp.com"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "bookingId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST auth",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"admin\",\"password\":\"password123\"}"
+            },
+            "url": "{{baseUrl}}/auth",
+            "description": "Получение токена авторизации."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response time under 2s', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test('Token exists', () => { const body = pm.response.json(); pm.expect(body).to.have.property('token'); pm.environment.set('token', body.token); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET ping",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/ping",
+            "description": "Проверка доступности API."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201 or 200', () => pm.expect([200,201]).to.include(pm.response.code));",
+                  "pm.test('Response time under 2s', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test('Response is not empty', () => pm.expect(pm.response.text()).to.not.equal(''));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Booking",
+      "item": [
+        {
+          "name": "GET booking list",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/booking",
+            "description": "Получение списка ID бронирований."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response is an array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('Response time under 2s', () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST create booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\":\"Tikhon\",\"lastname\":\"Vasiliev\",\"totalprice\":150,\"depositpaid\":true,\"bookingdates\":{\"checkin\":\"2026-12-23\",\"checkout\":\"2026-12-28\"},\"additionalneeds\":\"Breakfast\"}"
+            },
+            "url": "{{baseUrl}}/booking",
+            "description": "Создание тестового бронирования."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 or 201', () => pm.expect([200,201]).to.include(pm.response.code));",
+                  "pm.test('bookingid exists', () => { const b=pm.response.json(); pm.expect(b).to.have.property('bookingid'); pm.environment.set('bookingId', b.bookingid); });",
+                  "pm.test('Response time under 2s', () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET booking by id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Получение созданного бронирования."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Contains firstname', () => pm.expect(pm.response.json()).to.have.property('firstname'));",
+                  "pm.test('Response time under 2s', () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT update booking",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstname\":\"TikhonUpdated\",\"lastname\":\"Vasiliev\",\"totalprice\":180,\"depositpaid\":false,\"bookingdates\":{\"checkin\":\"2026-12-23\",\"checkout\":\"2026-12-29\"},\"additionalneeds\":\"No\"}"
+            },
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Полное обновление бронирования с токеном."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Updated firstname', () => pm.expect(pm.response.json().firstname).to.eql('TikhonUpdated'));",
+                  "pm.test('Response time under 2s', () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH update booking",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"additionalneeds\":\"Late checkout\"}"
+            },
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Частичное обновление бронирования."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Patch applied', () => pm.expect(pm.response.json().additionalneeds).to.eql('Late checkout'));",
+                  "pm.test('Response time under 2s', () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE booking",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Удаление бронирования."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Delete accepted', () => pm.expect([200,201,204]).to.include(pm.response.code));",
+                  "pm.test('Response time under 2s', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test('Response has status code', () => pm.expect(pm.response.code).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET deleted booking",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/booking/{{bookingId}}",
+            "description": "Повторное получение после удаления; ожидается 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Deleted booking returns 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Response time under 2s', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test('Response is not a successful booking', () => pm.expect(pm.response.code).to.not.eql(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
