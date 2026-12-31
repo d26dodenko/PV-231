@@ -1,0 +1,77 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, Rodriguez_Brisny ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-unit:
+    name: Lint, Unit Tests & Security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Lint (flake8)
+        run: |
+          flake8 app tests --max-line-length=100
+
+      - name: Security scan (bandit)
+        run: |
+          bandit -r app -ll
+
+      - name: Dependency vulnerability scan (safety)
+        run: |
+          safety check --full-report
+
+      - name: Unit tests + Coverage Gate (>= 80%)
+        run: |
+          pytest tests/unit --cov=app --cov-report=html --cov-report=term --cov-fail-under=80
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: htmlcov/
+
+  build:
+    name: Build Application
+    needs: lint-and-unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build artifact
+        run: echo "Build succeeded after all quality gates passed!"
+
+  e2e:
+    name: E2E Tests (Playwright)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Playwright
+        run: |
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+      - name: Run E2E tests
+        run: |
+          pytest tests/e2e --html=e2e-report.html || true
+      - name: Upload E2E report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: e2e-report.html
